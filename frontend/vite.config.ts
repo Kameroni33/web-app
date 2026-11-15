@@ -70,10 +70,9 @@ export default defineConfig({
   server: {
     // Same-origin in dev too: Vite forwards Laravel routes, keeping the Host
     // header so Sanctum treats the dev server as a stateful origin.
-    proxy: {
-      '/api': backend,
-      '/sanctum': backend,
-      '/up': backend,
-    },
+    // Vite 8's proxy rewrites Host to the target by default, so say so explicitly.
+    proxy: Object.fromEntries(
+      ['/api', '/sanctum', '/up'].map((path) => [path, { target: backend, changeOrigin: false }]),
+    ),
   },
 })
