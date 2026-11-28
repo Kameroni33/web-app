@@ -12,12 +12,7 @@ defineProps<{ summary: Summary }>()
     class="card review"
   >
     <span class="count">{{ summary.incomplete_count }}</span>
-    <span>
-      <strong>Look at later</strong>
-      <span class="muted">
-        {{ summary.incomplete_count === 1 ? 'An expense needs' : 'Expenses need' }} details
-      </span>
-    </span>
+    <strong class="title">Look at Later</strong>
     <span aria-hidden="true" class="chevron">›</span>
   </RouterLink>
 </template>
@@ -33,15 +28,8 @@ defineProps<{ summary: Summary }>()
   border-color: transparent;
 }
 
-.review > span:nth-child(2) {
-  display: flex;
+.title {
   flex: 1;
-  flex-direction: column;
-}
-
-.review .muted {
-  color: var(--warning-text);
-  font-size: 0.85rem;
 }
 
 .count {

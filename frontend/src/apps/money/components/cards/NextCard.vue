@@ -28,7 +28,7 @@ function when(ymd: string): string {
         </strong>
         <span class="muted when">{{ when(bill.due_on) }}</span>
       </template>
-      <span v-else class="muted">None in the next 45 days</span>
+      <span v-else class="muted">None</span>
     </div>
     <div class="item">
       <span class="label muted">Next payday</span>

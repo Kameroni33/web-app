@@ -8,9 +8,8 @@ defineProps<{ summary: Summary }>()
 
 <template>
   <section class="card stack coming">
-    <h2>Coming up</h2>
+    <h2>Coming Up</h2>
     <p v-if="summary.coming_up.length === 0" class="muted">
-      Nothing scheduled.
       <RouterLink :to="{ name: 'money-budget' }">Add income and bills</RouterLink>
     </p>
     <ul v-else class="list">

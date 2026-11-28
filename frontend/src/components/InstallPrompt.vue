@@ -28,7 +28,7 @@ function dismiss(): void {
 
 <template>
   <section v-if="!dismissed && (canPrompt || needsIosInstructions)" class="card install">
-    <h2>Install the app</h2>
+    <h2>Install the App</h2>
     <template v-if="canPrompt">
       <p>Add it to your home screen so it opens like any other app.</p>
       <div class="row">

@@ -17,7 +17,6 @@ const c = computed(() => props.summary.currency)
   <section class="card stack categories">
     <h2>Categories</h2>
     <p v-if="rows.length === 0" class="muted">
-      Nothing budgeted yet.
       <RouterLink :to="{ name: 'money-budget' }">Set up your budget</RouterLink>
     </p>
     <ul v-else class="rows">

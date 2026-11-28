@@ -40,7 +40,7 @@ onMounted(load)
 <template>
   <main class="narrow stack">
     <BackLink to="/settings">‹ Settings</BackLink>
-    <h1>Manage families</h1>
+    <h1>Manage Families</h1>
     <p class="muted">
       Families decide what’s shared with whom. People join a family through an invite link.
     </p>
@@ -61,7 +61,7 @@ onMounted(load)
     <p v-else-if="families" class="card muted">No families yet.</p>
 
     <form class="card stack" @submit.prevent="create">
-      <h2>New family</h2>
+      <h2>New Family</h2>
       <label for="family-name">Name</label>
       <input
         id="family-name"

@@ -99,7 +99,7 @@ onMounted(load)
     </form>
 
     <template v-else-if="profiles">
-      <h1>Who’s using Kam Apps?</h1>
+      <h1>Who’s Using Kam Apps?</h1>
       <ul class="profile-grid">
         <li v-for="profile in profiles" :key="profile.id">
           <button type="button" class="profile-tile" :disabled="busy" @click="choose(profile)">

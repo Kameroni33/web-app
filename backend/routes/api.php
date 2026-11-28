@@ -104,6 +104,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update']);
                 Route::apiResource('accounts', AccountController::class)->only(['index', 'store', 'update']);
 
+                Route::put('recurring/order', [RecurringItemController::class, 'order'])->name('recurring.order');
                 Route::apiResource('recurring', RecurringItemController::class)
                     ->parameters(['recurring' => 'recurringItem'])->except('show');
                 Route::put('recurring/{recurringItem}/dates/{date}', [RecurringItemController::class, 'updateOccurrence'])

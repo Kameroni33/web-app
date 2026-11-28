@@ -65,6 +65,8 @@ body {
   overscroll-behavior: none;
   /* Our own :active styles replace the grey flash browsers paint on tap. */
   -webkit-tap-highlight-color: transparent;
+  /* Nothing may widen the page: on iPhone that lets you pinch it smaller. */
+  overflow-x: clip;
 }
 
 body {
@@ -141,6 +143,25 @@ input {
   border-radius: 8px;
 }
 
+/* Text boxes, date pickers and dropdowns are one height, so side-by-side
+   fields line up, and none can grow wider than its column. */
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select {
+  min-width: 0;
+  height: 2.9rem;
+}
+
+/* iPhone draws date fields its own way: centred, taller, with a minimum width. */
+input[type='date'] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 input:focus-visible,
 button:focus-visible,
 a:focus-visible {
@@ -183,7 +204,7 @@ button.secondary {
 }
 
 select {
-  padding: 0.55rem 0.7rem;
+  padding: 0 0.8rem;
   font: inherit;
   font-size: max(16px, 1rem);
   color: var(--text);

@@ -140,7 +140,7 @@ onMounted(load)
       </div>
 
       <section class="card stack">
-        <h2>Invite someone</h2>
+        <h2>Invite Someone</h2>
         <p class="muted small">
           Anyone with the link can join {{ family.name }}. New people create their account with it.
         </p>
@@ -184,7 +184,7 @@ onMounted(load)
         </div>
 
         <template v-if="family.invites && family.invites.length > 0">
-          <h3>Open invite links</h3>
+          <h3>Open Invite Links</h3>
           <ul class="list">
             <li v-for="invite in family.invites" :key="invite.id" class="item">
               <span class="small">{{ describeInvite(invite) }}</span>
@@ -231,7 +231,7 @@ onMounted(load)
       </section>
 
       <section class="card stack">
-        <h2>Delete family</h2>
+        <h2>Delete Family</h2>
         <template v-if="confirmingDelete">
           <p>
             Delete {{ family.name }}? Its members keep their accounts but stop sharing with each

@@ -31,7 +31,7 @@ async function signIn(): Promise<void> {
 
 <template>
   <main class="narrow">
-    <h1>Sign in</h1>
+    <h1>Sign In</h1>
 
     <div v-if="!token" class="card stack">
       <p>This sign-in link is incomplete. Request a new code instead.</p>

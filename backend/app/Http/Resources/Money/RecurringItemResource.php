@@ -29,6 +29,7 @@ class RecurringItemResource extends JsonResource
             'category_id' => $this->category_id,
             'account_id' => $this->account_id,
             'is_estimate' => $this->is_estimate,
+            'position' => $this->position,
             'schedule' => $this->scheduleObject()->toArray(),
             'starts_on' => $this->starts_on?->toDateString(),
             'ends_on' => $this->ends_on?->toDateString(),

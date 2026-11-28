@@ -70,7 +70,7 @@ onMounted(load)
 <template>
   <main class="narrow stack">
     <BackLink to="/settings">‹ Settings</BackLink>
-    <h1>Your devices</h1>
+    <h1>Your Devices</h1>
     <p class="muted">Everywhere you’re signed in. Lost a phone? Sign out everywhere else.</p>
 
     <p v-if="loading" class="muted">Loading…</p>

@@ -124,15 +124,10 @@ onMounted(() => load())
       <button type="button" class="link" @click="setFilter({})">Show all</button>
     </p>
 
-    <p v-if="later" class="muted hint">
-      Expenses missing an amount, description or category. They don’t count in your budget until
-      they’re filled in.
-    </p>
-
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="!loaded && !error" class="muted">Loading…</p>
     <p v-else-if="loaded && expenses.length === 0" class="muted empty">
-      {{ later ? 'Nothing to look at. Nice.' : 'No expenses yet. Tap + to add one.' }}
+      {{ later ? 'All caught up' : 'No expenses yet' }}
     </p>
 
     <section v-for="day in days" :key="day.date" class="day">
@@ -203,10 +198,6 @@ onMounted(() => load())
   background: var(--accent-soft);
   border-radius: 8px;
   font-weight: 600;
-}
-
-.hint {
-  font-size: 0.9rem;
 }
 
 .day {

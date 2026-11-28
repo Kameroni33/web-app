@@ -1,5 +1,5 @@
 import { useRouter, type RouteLocationRaw } from 'vue-router'
-import { goBack, resetHistory } from '@/router/navigation'
+import { goBack, goBackOr, resetHistory } from '@/router/navigation'
 import { useAuthStore } from '@/stores/auth'
 
 /** Native-app style navigation: see router/navigation.ts. */
@@ -11,5 +11,7 @@ export function useAppNavigation() {
     startAt: (to: RouteLocationRaw) => resetHistory(router, to, auth.profile?.id ?? null),
     /** Return to the parent page, popping history when that's where we came from. */
     back: (to: RouteLocationRaw) => goBack(router, to),
+    /** Return to the page this one was opened from, or to `fallback` if none. */
+    backOr: (fallback: RouteLocationRaw) => goBackOr(router, fallback),
   }
 }

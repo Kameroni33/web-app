@@ -21,7 +21,7 @@ onMounted(load)
 
 <template>
   <main class="narrow stack">
-    <h1>Choose an app</h1>
+    <h1>Choose an App</h1>
 
     <InstallPrompt />
 

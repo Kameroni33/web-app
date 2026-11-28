@@ -42,7 +42,7 @@ onMounted(() => {
 <template>
   <main class="narrow stack">
     <BackLink :to="{ name: 'gifts' }">‹ My list</BackLink>
-    <h1>Other lists</h1>
+    <h1>Other Lists</h1>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 

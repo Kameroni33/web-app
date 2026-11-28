@@ -24,6 +24,11 @@ class SpaceController extends Controller
      */
     public const DEFAULT_CARDS = ['next', 'period', 'categories', 'coming', 'review', 'recent'];
 
+    /**
+     * Ways the bill list can be sorted: hand-picked, A-Z, next due date, category.
+     */
+    public const BILL_SORTS = ['custom', 'name', 'date', 'category'];
+
     public function __construct(private ActiveProfile $activeProfile, private MoneySpaces $spaces) {}
 
     public function index(): JsonResponse
@@ -66,28 +71,33 @@ class SpaceController extends Controller
         return response()->json(['data' => $this->settingsFor($space)]);
     }
 
+    /**
+     * Change any of the member's settings; the rest are kept.
+     */
     public function updateSettings(Request $request, MoneySpace $space): JsonResponse
     {
         $data = $request->validate([
-            'cards' => ['required', 'array', 'max:20'],
+            'cards' => ['sometimes', 'array', 'max:20'],
             'cards.*.id' => ['required', 'string', Rule::in(self::DEFAULT_CARDS)],
             'cards.*.visible' => ['required', 'boolean'],
+            'bills_sort' => ['sometimes', Rule::in(self::BILL_SORTS)],
         ]);
 
-        $this->spaces->membership($space, $this->activeProfile->get())
-            ->update(['settings' => ['cards' => $data['cards']]]);
+        $membership = $this->spaces->membership($space, $this->activeProfile->get());
+        $membership->update(['settings' => [...($membership->settings ?? []), ...$data]]);
 
         return response()->json(['data' => $this->settingsFor($space)]);
     }
 
     /**
-     * Saved card choices, with any card added since filled in at the end.
+     * Saved choices, with any card added since filled in at the end.
      *
-     * @return array{cards: list<array{id: string, visible: bool}>}
+     * @return array{cards: list<array{id: string, visible: bool}>, bills_sort: string}
      */
     private function settingsFor(MoneySpace $space): array
     {
-        $saved = collect($this->spaces->membership($space, $this->activeProfile->get())->settings['cards'] ?? [])
+        $settings = $this->spaces->membership($space, $this->activeProfile->get())->settings ?? [];
+        $saved = collect($settings['cards'] ?? [])
             ->filter(fn ($card) => in_array($card['id'] ?? null, self::DEFAULT_CARDS, true))
             ->unique('id')
             ->values();
@@ -95,6 +105,9 @@ class SpaceController extends Controller
             ->diff($saved->pluck('id'))
             ->map(fn ($id) => ['id' => $id, 'visible' => true]);
 
-        return ['cards' => $saved->concat($missing)->values()->all()];
+        return [
+            'cards' => $saved->concat($missing)->values()->all(),
+            'bills_sort' => in_array($settings['bills_sort'] ?? null, self::BILL_SORTS, true) ? $settings['bills_sort'] : 'custom',
+        ];
     }
 }

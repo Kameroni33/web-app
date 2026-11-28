@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import BackLink from '@/components/BackLink.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
 import {
@@ -15,7 +14,6 @@ import {
 import {
   FREQUENCIES,
   dayLabel,
-  describeSchedule,
   money,
   moneyInput,
   ordinal,
@@ -24,6 +22,7 @@ import {
   ruleLabels,
   today,
 } from '../format'
+import MoneyBackLink from '../components/MoneyBackLink.vue'
 import { useMoneyStore } from '../store'
 
 /** Add or edit income or a bill, and adjust single dates of it. */
@@ -104,7 +103,7 @@ async function save(): Promise<void> {
       ends_on: endsOn.value || null,
     }
     await money$.saveRecurring(existing.value?.id ?? null, input)
-    await nav.back(back)
+    await nav.backOr(back)
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -117,7 +116,7 @@ async function remove(): Promise<void> {
   busy.value = true
   try {
     await money$.deleteRecurring(existing.value.id)
-    await nav.back(back)
+    await nav.backOr(back)
   } catch (e) {
     error.value = errorMessage(e)
     busy.value = false
@@ -155,8 +154,8 @@ onMounted(async () => {
 
 <template>
   <main class="narrow stack recurring">
-    <BackLink :to="back">‹ Budget</BackLink>
-    <h1>{{ existing ? existing.name : isIncome ? 'New income' : 'New bill' }}</h1>
+    <MoneyBackLink :to="back" label="Budget" />
+    <h1>{{ existing ? existing.name : isIncome ? 'New Income' : 'New Bill' }}</h1>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="!loaded && !error" class="muted">Loading…</p>
@@ -171,7 +170,7 @@ onMounted(async () => {
           type="text"
           maxlength="100"
           required
-          :placeholder="isIncome ? 'Pay from work' : 'Rent, Netflix, car insurance…'"
+          :placeholder="isIncome ? 'Paycheque' : 'Rent'"
         />
       </div>
 
@@ -192,7 +191,7 @@ onMounted(async () => {
         </div>
         <label v-if="!isIncome" class="check">
           <input v-model="isEstimate" type="checkbox" />
-          It changes each time (this is a guess)
+          Amount varies
         </label>
       </div>
 
@@ -221,21 +220,16 @@ onMounted(async () => {
         </label>
         <div v-if="datesKnown" class="row two">
           <div class="field">
-            <label for="rec-first">{{
-              isMonthly ? 'A date it happens' : 'Next or a past date'
-            }}</label>
+            <label for="rec-first">Date</label>
             <input id="rec-first" v-model="firstOn" type="date" required />
           </div>
           <div v-if="isMonthly && labels" class="field">
-            <label for="rec-rule">Which day</label>
+            <label for="rec-rule">Day</label>
             <select id="rec-rule" v-model="rule">
               <option v-for="(label, key) in labels" :key="key" :value="key">{{ label }}</option>
             </select>
           </div>
         </div>
-        <p v-else class="muted small">
-          It still counts in the budget; there just won’t be due dates or reminders.
-        </p>
       </template>
 
       <template v-if="!isIncome">
@@ -262,17 +256,11 @@ onMounted(async () => {
       </template>
 
       <div class="field">
-        <label for="rec-ends">Ends on <span class="muted">(optional)</span></label>
+        <label for="rec-ends">Ends</label>
         <input id="rec-ends" v-model="endsOn" type="date" />
       </div>
 
-      <p class="muted small">
-        {{ describeSchedule(schedule) }}
-        <template v-if="preview !== null && money$.budget">
-          · {{ isIncome ? 'counts as' : 'sets aside' }} {{ money(preview, currency) }} each budget
-          period
-        </template>
-      </p>
+      <p v-if="preview !== null" class="muted small">{{ money(preview, currency) }} per period</p>
 
       <button type="submit" :disabled="busy || !name.trim()">
         {{ busy ? 'Saving…' : 'Save' }}
@@ -281,9 +269,6 @@ onMounted(async () => {
 
     <section v-if="existing && existing.dates.length" class="card stack dates">
       <h2>Dates</h2>
-      <p v-if="existing.is_estimate" class="muted small">
-        Enter the real amount when the bill comes in.
-      </p>
       <ul class="date-list">
         <li v-for="d in existing.dates" :key="d.due_on" :class="{ skipped: d.skipped }">
           <span class="when">{{ dayLabel(d.due_on) }}</span>
@@ -374,6 +359,7 @@ onMounted(async () => {
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
 }
 
 .small {

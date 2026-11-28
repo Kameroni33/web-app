@@ -248,6 +248,26 @@ class MoneyTest extends TestCase
         $this->putJson("/api/money/spaces/{$space}/recurring/{$item}/dates/2027-01-06", ['skipped' => true])->assertUnprocessable();
     }
 
+    public function test_bills_keep_a_hand_picked_order_and_a_sort_choice(): void
+    {
+        $space = $this->openMoney(Profile::factory()->create());
+        $bill = fn (string $name) => $this->postJson("/api/money/spaces/{$space}/recurring", [
+            'direction' => 'expense', 'name' => $name, 'amount' => 100, 'currency' => 'CAD',
+            'schedule' => ['frequency' => 'monthly', 'first_on' => '2026-12-01'],
+        ])->json('data.id');
+        [$rent, $phone, $gym] = [$bill('Rent'), $bill('Phone'), $bill('Gym')];
+
+        $this->getJson("/api/money/spaces/{$space}/recurring")->assertJsonPath('data.*.id', [$rent, $phone, $gym]);
+        $this->putJson("/api/money/spaces/{$space}/recurring/order", ['ids' => [$gym, $rent, $phone]])->assertNoContent();
+        $this->getJson("/api/money/spaces/{$space}/recurring")->assertJsonPath('data.*.id', [$gym, $rent, $phone]);
+
+        $this->getJson("/api/money/spaces/{$space}/settings")->assertJsonPath('data.bills_sort', 'custom');
+        $this->putJson("/api/money/spaces/{$space}/settings", ['bills_sort' => 'date'])
+            ->assertJsonPath('data.bills_sort', 'date')
+            ->assertJsonCount(6, 'data.cards');
+        $this->putJson("/api/money/spaces/{$space}/settings", ['bills_sort' => 'price'])->assertJsonValidationErrors('bills_sort');
+    }
+
     public function test_insight_card_settings_are_per_member(): void
     {
         $space = $this->openMoney(Profile::factory()->create());

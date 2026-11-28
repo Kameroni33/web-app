@@ -47,6 +47,7 @@ export interface RecurringItem {
   category_id: number | null
   account_id: number | null
   is_estimate: boolean
+  position: number
   schedule: Schedule
   starts_on: string | null
   ends_on: string | null
@@ -56,7 +57,9 @@ export interface RecurringItem {
   dates: { due_on: string; amount: number | null; skipped: boolean }[]
 }
 
-export type RecurringInput = Partial<Omit<RecurringItem, 'id' | 'next_on' | 'changes' | 'dates'>>
+export type RecurringInput = Partial<
+  Omit<RecurringItem, 'id' | 'next_on' | 'changes' | 'dates' | 'position'>
+>
 
 export type BudgetPeriod = 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'
 
@@ -156,6 +159,13 @@ export interface CardSetting {
   visible: boolean
 }
 
+export type BillSort = 'custom' | 'name' | 'date' | 'category'
+
+export interface MemberSettings {
+  cards: CardSetting[]
+  bills_sort: BillSort
+}
+
 export interface Member {
   id: number
   profile: { id: number; name: string; avatar_url: string | null }
@@ -191,10 +201,9 @@ export const openSpace = (space: number) => send<void>('post', `${base(space)}/o
 export const updateSpace = (space: number, input: Partial<Pick<Space, 'name' | 'home_currency'>>) =>
   send<Space>('patch', base(space), input)
 
-export const getSettings = (space: number) =>
-  get<{ cards: CardSetting[] }>(`${base(space)}/settings`)
-export const saveSettings = (space: number, cards: CardSetting[]) =>
-  send<{ cards: CardSetting[] }>('put', `${base(space)}/settings`, { cards })
+export const getSettings = (space: number) => get<MemberSettings>(`${base(space)}/settings`)
+export const saveSettings = (space: number, input: Partial<MemberSettings>) =>
+  send<MemberSettings>('put', `${base(space)}/settings`, input)
 
 export const listMembers = (space: number) => get<Members>(`${base(space)}/members`)
 export const addMember = (space: number, profileId: number) =>
@@ -229,6 +238,8 @@ export const updateRecurring = (space: number, id: number, input: RecurringInput
   send<RecurringItem>('patch', `${base(space)}/recurring/${id}`, input)
 export const deleteRecurring = (space: number, id: number) =>
   remove(`${base(space)}/recurring/${id}`)
+export const orderRecurring = (space: number, ids: number[]) =>
+  send<void>('put', `${base(space)}/recurring/order`, { ids })
 export const changeDate = (
   space: number,
   id: number,

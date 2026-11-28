@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import BackLink from '@/components/BackLink.vue'
 import ProfileAvatar from '@/components/ProfileAvatar.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
@@ -15,6 +14,7 @@ import {
   type Currency,
   type Members,
 } from '../api'
+import MoneyBackLink from '../components/MoneyBackLink.vue'
 import { useMoneyStore } from '../store'
 
 /** Insight cards, categories, accounts and sharing for the open space. */
@@ -30,19 +30,19 @@ const spaceName = ref('')
 const homeCurrency = ref<Currency>('CAD')
 
 const CARD_NAMES: Record<CardId, string> = {
-  next: 'Next bill and payday',
-  period: 'This period',
+  next: 'Next Bill and Payday',
+  period: 'This Period',
   categories: 'Categories',
-  coming: 'Coming up',
-  review: 'Look at later',
-  recent: 'Recent expenses',
+  coming: 'Coming Up',
+  review: 'Look at Later',
+  recent: 'Recent Expenses',
 }
 
 const categories = computed(() =>
   showArchived.value ? money$.categories : money$.categories.filter((c) => !c.archived),
 )
 const accounts = computed(() =>
-  showArchived.value ? money$.accounts : money$.accounts.filter((a) => !a.archived),
+  showArchived.value ? money$.sortedAccounts : money$.activeAccounts,
 )
 const archivedCount = computed(
   () =>
@@ -149,8 +149,8 @@ onMounted(() =>
 
 <template>
   <main class="narrow stack settings">
-    <BackLink :to="{ name: 'money' }">‹ Money</BackLink>
-    <h1>Money settings</h1>
+    <MoneyBackLink :to="{ name: 'money' }" label="Insights" />
+    <h1>Money Settings</h1>
     <p v-if="money$.spaces.length > 1 && money$.space" class="muted">
       For {{ money$.space.is_owner ? 'your space' : `${money$.space.name}’s space` }}.
     </p>
@@ -159,8 +159,7 @@ onMounted(() =>
 
     <template v-if="money$.ready">
       <section class="card stack">
-        <h2>Insights cards</h2>
-        <p class="muted small">Only you see your choice.</p>
+        <h2>Insights Cards</h2>
         <ul class="list">
           <li v-for="(card, index) in money$.cards" :key="card.id" class="line">
             <label class="check grow">
@@ -190,10 +189,10 @@ onMounted(() =>
       </section>
 
       <section class="card stack">
-        <h2>Categories</h2>
-        <p class="muted small">
-          ↻ Carry over: money left at the end of a period moves to the next.
-        </p>
+        <div class="row head">
+          <h2>Categories</h2>
+          <span class="muted small">↻ Carry over</span>
+        </div>
         <ul class="list">
           <li
             v-for="(c, index) in categories"
@@ -251,9 +250,6 @@ onMounted(() =>
 
       <section class="card stack">
         <h2>Accounts</h2>
-        <p class="muted small">
-          Optional labels for where money comes from: chequing, a credit card, cash.
-        </p>
         <ul v-if="accounts.length" class="list">
           <li v-for="a in accounts" :key="a.id" class="line" :class="{ archived: a.archived }">
             <input
@@ -291,7 +287,6 @@ onMounted(() =>
 
       <section v-if="members" class="card stack">
         <h2>Sharing</h2>
-        <p class="muted small">Everyone here can see and change everything in this space.</p>
         <ul class="list">
           <li v-for="m in members.members" :key="m.id" class="line">
             <ProfileAvatar
@@ -326,9 +321,6 @@ onMounted(() =>
           </select>
           <button type="submit" :disabled="!shareWith">Share</button>
         </form>
-        <p v-else-if="money$.space?.is_owner" class="muted small">
-          You can share with the other profiles on your account and people in your families.
-        </p>
       </section>
 
       <section v-if="money$.space?.is_owner" class="card stack">
@@ -342,7 +334,6 @@ onMounted(() =>
           <select id="space-currency" v-model="homeCurrency">
             <option v-for="c in CURRENCIES" :key="c" :value="c">{{ c }}</option>
           </select>
-          <span class="muted small">Totals and the budget are shown in this currency.</span>
         </div>
         <button type="button" @click="saveSpace">Save</button>
       </section>
@@ -353,6 +344,10 @@ onMounted(() =>
 <style scoped>
 h2 {
   margin: 0;
+}
+
+.head {
+  justify-content: space-between;
 }
 
 .small {

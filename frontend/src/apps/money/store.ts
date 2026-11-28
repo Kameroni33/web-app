@@ -16,6 +16,7 @@ export const useMoneyStore = defineStore('money', () => {
   const recurring = ref<api.RecurringItem[]>([])
   const budget = ref<api.Budget | null>(null)
   const cards = ref<api.CardSetting[]>([])
+  const billsSort = ref<api.BillSort>('custom')
   const suggestions = ref<api.Suggestion[]>([])
   const ready = ref(false)
   let loading: Promise<void> | null = null
@@ -23,9 +24,18 @@ export const useMoneyStore = defineStore('money', () => {
   const space = computed(() => spaces.value.find((s) => s.id === spaceId.value) ?? null)
   const currency = computed<api.Currency>(() => space.value?.home_currency ?? 'CAD')
   const activeCategories = computed(() => categories.value.filter((c) => !c.archived))
-  const activeAccounts = computed(() => accounts.value.filter((a) => !a.archived))
-  const income = computed(() => recurring.value.filter((r) => r.direction === 'income'))
-  const bills = computed(() => recurring.value.filter((r) => r.direction === 'expense'))
+  /** Accounts are always listed A-Z. */
+  const sortedAccounts = computed(() =>
+    [...accounts.value].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    ),
+  )
+  const activeAccounts = computed(() => sortedAccounts.value.filter((a) => !a.archived))
+  const ordered = computed(() =>
+    [...recurring.value].sort((a, b) => a.position - b.position || a.id - b.id),
+  )
+  const income = computed(() => ordered.value.filter((r) => r.direction === 'income'))
+  const bills = computed(() => ordered.value.filter((r) => r.direction === 'expense'))
 
   /** The id of the open space; only call after init(). */
   function id(): number {
@@ -68,6 +78,7 @@ export const useMoneyStore = defineStore('money', () => {
     recurring.value = r
     budget.value = b
     cards.value = s.cards
+    billsSort.value = s.bills_sort
     suggestions.value = sug
   }
 
@@ -95,6 +106,18 @@ export const useMoneyStore = defineStore('money', () => {
     const index = recurring.value.findIndex((r) => r.id === item.id)
     if (index === -1) recurring.value.push(item)
     else recurring.value[index] = item
+  }
+
+  /** Save a hand-picked order of bills (income keeps its place). */
+  async function reorderBills(orderedBills: api.RecurringItem[]): Promise<void> {
+    const ids = [...income.value, ...orderedBills].map((r) => r.id)
+    recurring.value = recurring.value.map((r) => ({ ...r, position: ids.indexOf(r.id) }))
+    await api.orderRecurring(id(), ids)
+  }
+
+  async function setBillsSort(sort: api.BillSort): Promise<void> {
+    billsSort.value = sort
+    await api.saveSettings(id(), { bills_sort: sort })
   }
 
   async function deleteRecurring(itemId: number): Promise<void> {
@@ -149,7 +172,7 @@ export const useMoneyStore = defineStore('money', () => {
 
   async function saveCards(next: api.CardSetting[]): Promise<void> {
     cards.value = next
-    cards.value = (await api.saveSettings(id(), next)).cards
+    cards.value = (await api.saveSettings(id(), { cards: next })).cards
   }
 
   // Another profile's money must never linger on screen after switching.
@@ -163,6 +186,7 @@ export const useMoneyStore = defineStore('money', () => {
       recurring.value = []
       budget.value = null
       cards.value = []
+      billsSort.value = 'custom'
       suggestions.value = []
       ready.value = false
     },
@@ -178,9 +202,11 @@ export const useMoneyStore = defineStore('money', () => {
     recurring,
     budget,
     cards,
+    billsSort,
     suggestions,
     ready,
     activeCategories,
+    sortedAccounts,
     activeAccounts,
     income,
     bills,
@@ -195,6 +221,8 @@ export const useMoneyStore = defineStore('money', () => {
     saveRecurring,
     putRecurring,
     deleteRecurring,
+    reorderBills,
+    setBillsSort,
     saveBudget,
     addCategory,
     updateCategory,

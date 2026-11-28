@@ -75,13 +75,13 @@ onMounted(load)
     <p v-if="!invite && !invalid" class="muted">Loading…</p>
 
     <template v-else-if="invalid">
-      <h1>Invite link not valid</h1>
+      <h1>Invite Link Not Valid</h1>
       <p class="card">{{ invalid }}</p>
       <RouterLink to="/">Go to Kam Apps</RouterLink>
     </template>
 
     <template v-else-if="invite">
-      <h1>You’re invited</h1>
+      <h1>You’re Invited</h1>
       <p>
         Join <strong>{{ invite.group.name }}</strong> on Kam Apps to share gift lists and more with
         your family.

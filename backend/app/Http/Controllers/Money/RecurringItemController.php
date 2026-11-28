@@ -11,6 +11,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Income and bills, plus changes to single dates (the real amount of an
@@ -21,15 +23,40 @@ class RecurringItemController extends Controller
     public function index(MoneySpace $space): AnonymousResourceCollection
     {
         return RecurringItemResource::collection(
-            $space->recurringItems()->with('occurrences')->orderBy('direction')->orderBy('name')->get(),
+            $space->recurringItems()->with('occurrences')->orderBy('position')->orderBy('id')->get(),
         );
     }
 
+    /**
+     * New items go to the bottom of the hand-picked order.
+     */
     public function store(StoreRecurringItemRequest $request, MoneySpace $space): RecurringItemResource
     {
-        $item = $space->recurringItems()->create($request->item());
+        $item = $space->recurringItems()->create([
+            ...$request->item(),
+            'position' => ($space->recurringItems()->max('position') ?? -1) + 1,
+        ]);
 
         return new RecurringItemResource($item->refresh()->load('occurrences'));
+    }
+
+    /**
+     * Save a hand-picked order: the ids from top to bottom.
+     */
+    public function order(Request $request, MoneySpace $space): Response
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('money_recurring_items', 'id')->where('space_id', $space->id)],
+        ]);
+
+        DB::transaction(function () use ($data, $space) {
+            foreach ($data['ids'] as $position => $id) {
+                $space->recurringItems()->whereKey($id)->update(['position' => $position]);
+            }
+        });
+
+        return response()->noContent();
     }
 
     public function update(StoreRecurringItemRequest $request, MoneySpace $space, MoneyRecurringItem $recurringItem): RecurringItemResource

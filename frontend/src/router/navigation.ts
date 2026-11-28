@@ -85,6 +85,21 @@ export async function resetHistory(
   await router.replace(to)
 }
 
+/** Where the browser's back button would go, if that's a page of this app. */
+export function previousPath(): string | null {
+  const current = state() as (Tags & { back?: string | null }) | null
+  return current?.back && (current.kamDepth ?? 0) > 0 ? current.back : null
+}
+
+/**
+ * Return to whichever page this one was opened from, or replace this entry
+ * with `fallback` when it was opened directly (a link, a reload).
+ */
+export async function goBackOr(router: Router, fallback: RouteLocationRaw): Promise<void> {
+  if (previousPath()) router.back()
+  else await router.replace(fallback)
+}
+
 /**
  * A "‹ Back" link: pop the stack if the previous entry is where it points,
  * so back links and the back gesture agree; otherwise replace this entry.

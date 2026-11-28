@@ -231,7 +231,7 @@ onMounted(load)
     </ul>
 
     <form v-if="isAdmin && !loading" class="card stack" @submit.prevent="add">
-      <h2>Add a profile</h2>
+      <h2>Add a Profile</h2>
       <p class="muted small">For someone who shares this email, like a partner or a child.</p>
       <label for="new-name">Name</label>
       <input id="new-name" v-model="newName" type="text" maxlength="50" required />

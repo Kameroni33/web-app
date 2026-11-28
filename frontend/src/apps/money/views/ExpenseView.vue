@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import BackLink from '@/components/BackLink.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
 import {
@@ -17,6 +16,7 @@ import {
   type ExpenseInput,
 } from '../api'
 import { money, moneyInput, parseMoney, shrinkImage, today } from '../format'
+import MoneyBackLink from '../components/MoneyBackLink.vue'
 import { useMoneyStore } from '../store'
 
 /**
@@ -154,7 +154,7 @@ async function save(): Promise<void> {
     if (receiptFile.value) await uploadReceipt(sid, saved.id, await shrinkImage(receiptFile.value))
     else if (removeReceipt.value) await deleteReceipt(sid, saved.id)
     void money$.refreshSuggestions()
-    await nav.back(back)
+    await nav.backOr(back)
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -167,7 +167,7 @@ async function remove(): Promise<void> {
   busy.value = true
   try {
     await deleteExpense(money$.id(), existing.value.id)
-    await nav.back(back)
+    await nav.backOr(back)
   } catch (e) {
     error.value = errorMessage(e)
     busy.value = false
@@ -211,8 +211,8 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="narrow stack expense">
-    <BackLink :to="back">‹ Expenses</BackLink>
-    <h1>{{ id ? 'Expense' : 'New expense' }}</h1>
+    <MoneyBackLink :to="back" label="Expenses" />
+    <h1>{{ id ? 'Expense' : 'New Expense' }}</h1>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="!loaded && !error" class="muted">Loading…</p>
@@ -266,9 +266,7 @@ onBeforeUnmount(() => {
               {{ c.name }}
             </button>
           </div>
-          <button type="button" class="link split-link" @click="startSplit">
-            Split across categories
-          </button>
+          <button type="button" class="link split-link" @click="startSplit">Split</button>
         </template>
 
         <div v-else class="stack splits">
@@ -384,6 +382,7 @@ onBeforeUnmount(() => {
 
 .amount {
   flex: 1;
+  height: auto;
   font-size: 1.8rem;
   font-weight: 700;
 }
@@ -458,6 +457,7 @@ legend,
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
 }
 
 .receipt {

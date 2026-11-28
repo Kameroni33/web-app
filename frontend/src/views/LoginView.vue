@@ -92,7 +92,7 @@ function changeEmail(): void {
 
 <template>
   <main class="narrow">
-    <h1>Sign in</h1>
+    <h1>Sign In</h1>
 
     <form v-if="step === 'email'" class="card stack" @submit.prevent="sendCode">
       <label for="email">Email address</label>

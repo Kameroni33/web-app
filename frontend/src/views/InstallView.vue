@@ -7,7 +7,7 @@ const { installed, canPrompt, promptInstall } = useInstallPrompt()
 
 <template>
   <main class="narrow stack">
-    <h1>Install the app</h1>
+    <h1>Install the App</h1>
 
     <p v-if="installed" class="card">You’re already using the installed app.</p>
 

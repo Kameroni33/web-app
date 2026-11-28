@@ -14,16 +14,15 @@ const c = computed(() => props.summary.currency)
 <template>
   <section class="card stack period">
     <div class="row head">
-      <h2>This period</h2>
+      <h2>This Period</h2>
       <span v-if="s.period.days_left" class="muted">
         {{ s.period.days_left }} {{ s.period.days_left === 1 ? 'day' : 'days' }} left
       </span>
     </div>
 
     <div class="big">
-      <span class="muted">Left in budget</span>
+      <span class="muted">Left</span>
       <strong :class="{ negative: s.totals.left < 0 }">{{ money(s.totals.left, c) }}</strong>
-      <span class="muted note">Includes money set aside for upcoming bills</span>
     </div>
 
     <StackedBar
@@ -88,10 +87,6 @@ const c = computed(() => props.summary.currency)
 .big strong {
   font-size: 1.9rem;
   line-height: 1.2;
-}
-
-.note {
-  font-size: 0.8rem;
 }
 
 .negative {
