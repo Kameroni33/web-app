@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequireMoneyMember;
 use App\Http\Middleware\RequireProfile;
 use App\Http\Middleware\SendAppVersion;
 use Illuminate\Foundation\Application;
@@ -20,7 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->statefulApi();
         $middleware->api(prepend: [SendAppVersion::class]);
-        $middleware->alias(['profile' => RequireProfile::class]);
+        $middleware->alias([
+            'profile' => RequireProfile::class,
+            'money.member' => RequireMoneyMember::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

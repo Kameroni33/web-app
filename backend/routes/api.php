@@ -15,6 +15,15 @@ use App\Http\Controllers\Gifts\PeopleController;
 use App\Http\Controllers\Gifts\WishlistController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\InviteController;
+use App\Http\Controllers\Money\AccountController;
+use App\Http\Controllers\Money\BudgetController;
+use App\Http\Controllers\Money\CategoryController;
+use App\Http\Controllers\Money\ExpenseController;
+use App\Http\Controllers\Money\MemberController;
+use App\Http\Controllers\Money\ReceiptController;
+use App\Http\Controllers\Money\RecurringItemController;
+use App\Http\Controllers\Money\SpaceController;
+use App\Http\Controllers\Money\SummaryController;
 use App\Http\Controllers\ProfileAvatarController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +85,44 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('lists/{profile}', ListController::class)->name('lists.show');
             Route::post('items/{item}/claim', [ClaimController::class, 'store'])->name('items.claim');
             Route::delete('items/{item}/claim', [ClaimController::class, 'destroy'])->name('items.unclaim');
+        });
+
+        // Money: everything lives in a space; only its members can reach it.
+        Route::prefix('money')->name('money.')->group(function () {
+            Route::get('spaces', [SpaceController::class, 'index'])->name('spaces.index');
+
+            Route::prefix('spaces/{space}')->middleware('money.member')->scopeBindings()->group(function () {
+                Route::patch('/', [SpaceController::class, 'update'])->name('spaces.update');
+                Route::post('open', [SpaceController::class, 'open'])->name('spaces.open');
+                Route::get('settings', [SpaceController::class, 'settings'])->name('settings.show');
+                Route::put('settings', [SpaceController::class, 'updateSettings'])->name('settings.update');
+                Route::get('members', [MemberController::class, 'index'])->name('members.index');
+                Route::post('members', [MemberController::class, 'store'])->name('members.store');
+                Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
+
+                Route::put('categories/order', [CategoryController::class, 'order'])->name('categories.order');
+                Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update']);
+                Route::apiResource('accounts', AccountController::class)->only(['index', 'store', 'update']);
+
+                Route::apiResource('recurring', RecurringItemController::class)
+                    ->parameters(['recurring' => 'recurringItem'])->except('show');
+                Route::put('recurring/{recurringItem}/dates/{date}', [RecurringItemController::class, 'updateOccurrence'])
+                    ->where('date', '\d{4}-\d{2}-\d{2}')
+                    ->name('recurring.dates.update');
+
+                Route::get('budget', [BudgetController::class, 'show'])->name('budget.show');
+                Route::put('budget', [BudgetController::class, 'update'])->name('budget.update');
+
+                Route::get('expenses/suggestions', [ExpenseController::class, 'suggestions'])->name('expenses.suggestions');
+                Route::apiResource('expenses', ExpenseController::class);
+                Route::get('expenses/{expense}/receipt', [ReceiptController::class, 'show'])->name('expenses.receipt.show');
+                Route::post('expenses/{expense}/receipt', [ReceiptController::class, 'store'])
+                    ->middleware('throttle:30,1')
+                    ->name('expenses.receipt.store');
+                Route::delete('expenses/{expense}/receipt', [ReceiptController::class, 'destroy'])->name('expenses.receipt.destroy');
+
+                Route::get('summary', SummaryController::class)->name('summary');
+            });
         });
 
         // Admin accounts (accounts:admin), using their admin profile.
