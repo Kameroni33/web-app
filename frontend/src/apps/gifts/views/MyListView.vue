@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { errorMessage } from '@/api/http'
 import type { MyItem } from '../api'
+import CategoryFilter from '../components/CategoryFilter.vue'
 import GiftsNav from '../components/GiftsNav.vue'
 import LinkChips from '../components/LinkChips.vue'
 import { useMyGiftsStore } from '../store'
@@ -75,18 +76,7 @@ onMounted(() => {
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 
-    <div v-if="gifts.categories.length" class="filters" role="group" aria-label="Category">
-      <button type="button" :class="{ on: filter === null }" @click="filter = null">All</button>
-      <button
-        v-for="category in gifts.categories"
-        :key="category"
-        type="button"
-        :class="{ on: filter === category }"
-        @click="filter = category"
-      >
-        {{ category }}
-      </button>
-    </div>
+    <CategoryFilter v-model="filter" :categories="gifts.categories" />
 
     <p v-if="!gifts.loaded && !error" class="muted">Loading…</p>
     <p v-else-if="gifts.loaded && order.length === 0" class="muted empty">Nothing yet.</p>
@@ -163,30 +153,6 @@ onMounted(() => {
   padding: 0;
   font-size: 1.4rem;
   line-height: 1;
-}
-
-.filters {
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filters button {
-  flex: none;
-  padding: 0.3rem 0.8rem;
-  font-weight: 500;
-  font-size: 0.9rem;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-
-.filters button.on {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
 }
 
 .items {

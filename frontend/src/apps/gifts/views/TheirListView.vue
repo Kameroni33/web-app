@@ -6,7 +6,15 @@ import { errorMessage } from '@/api/http'
 import { listProfiles, selectProfile, type Profile } from '@/api/profiles'
 import ProfileAvatar from '@/components/ProfileAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
-import { claimItem, fetchList, unclaimItem, type TheirItem, type TheirList } from '../api'
+import {
+  categoriesOf,
+  claimItem,
+  fetchList,
+  unclaimItem,
+  type TheirItem,
+  type TheirList,
+} from '../api'
+import CategoryFilter from '../components/CategoryFilter.vue'
 import LinkChips from '../components/LinkChips.vue'
 
 const props = defineProps<{ profileId: string }>()
@@ -21,6 +29,11 @@ const sameAccount = ref<Profile | null>(null)
 const checking = ref(true)
 
 const id = computed(() => Number(props.profileId))
+const filter = ref<string | null>(null)
+const categories = computed(() => categoriesOf(list.value?.items ?? []))
+const shown = computed(() =>
+  (list.value?.items ?? []).filter((item) => !filter.value || item.category === filter.value),
+)
 
 async function load(): Promise<void> {
   try {
@@ -124,17 +137,19 @@ onMounted(async () => {
         </a>
       </section>
 
+      <CategoryFilter v-model="filter" :categories="categories" />
+
       <p v-if="list.items.length === 0" class="muted empty">Nothing yet.</p>
 
       <ul v-else class="card items">
         <li
-          v-for="item in list.items"
+          v-for="item in shown"
           :key="item.id"
           :class="{ taken: item.claim === 'taken', removed: item.removed }"
         >
           <div class="body">
             <span class="title">{{ item.title }}</span>
-            <span v-if="item.category" class="tag">{{ item.category }}</span>
+            <span v-if="item.category && filter === null" class="tag">{{ item.category }}</span>
             <span v-if="item.removed" class="tag warn">Removed</span>
             <p v-if="item.notes" class="notes muted">{{ item.notes }}</p>
             <LinkChips :links="item.links" />

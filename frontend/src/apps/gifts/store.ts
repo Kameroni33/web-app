@@ -12,11 +12,7 @@ export const useMyGiftsStore = defineStore('my-gifts', () => {
 
   const wanted = computed(() => items.value.filter((item) => !item.received))
   const received = computed(() => items.value.filter((item) => item.received))
-  const categories = computed(() =>
-    [...new Set(items.value.map((item) => item.category).filter((c): c is string => !!c))].sort(
-      (a, b) => a.localeCompare(b),
-    ),
-  )
+  const categories = computed(() => api.categoriesOf(items.value))
 
   async function load(): Promise<void> {
     const [mine, lists] = await Promise.all([api.listMyItems(), api.listWishlists()])

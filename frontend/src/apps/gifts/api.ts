@@ -113,3 +113,10 @@ export function linkHost(url: string): string {
     return url
   }
 }
+
+/** Sorted, distinct categories of a set of items. */
+export function categoriesOf(items: { category: string | null }[]): string[] {
+  return [...new Set(items.map((i) => i.category).filter((c): c is string => !!c))].sort((a, b) =>
+    a.localeCompare(b),
+  )
+}
