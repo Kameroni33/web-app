@@ -217,12 +217,13 @@ class MoneyTest extends TestCase
             ->assertJsonPath('data.coming_up.0.name', 'Rent')
             ->assertJsonPath('data.coming_up.0.due_on', '2026-12-01');
         $rows = collect($now->json('data.categories'))->keyBy('name');
-        $this->assertSame([69231, 0, 150000, -80769], [$rows['Housing']['set_aside'], $rows['Housing']['spent'], $rows['Housing']['upcoming'], $rows['Housing']['remaining']]);
+        // Rent is due 11 days into a 30.44-day cycle, so 63.86% of it is assumed saved already.
+        $this->assertSame([95791, 69231, 0, 150000, 15022], [$rows['Housing']['carried'], $rows['Housing']['set_aside'], $rows['Housing']['spent'], $rows['Housing']['upcoming'], $rows['Housing']['remaining']]);
         $this->assertSame([30000, 4550, 25450], [$rows['Groceries']['budget'], $rows['Groceries']['spent'], $rows['Groceries']['remaining']]);
 
         // Next period: no rent due, the set-aside keeps refilling, groceries roll over.
         $next = collect($this->getJson("/api/money/spaces/{$space}/summary?date=2026-12-10")->json('data.categories'))->keyBy('name');
-        $this->assertSame([-80769, 69231, 0, -11538], [$next['Housing']['carried'], $next['Housing']['budget'], $next['Housing']['upcoming'], $next['Housing']['remaining']]);
+        $this->assertSame([15022, 69231, 0, 84253], [$next['Housing']['carried'], $next['Housing']['budget'], $next['Housing']['upcoming'], $next['Housing']['remaining']]);
         $this->assertSame(25450, $next['Groceries']['carried']);
     }
 

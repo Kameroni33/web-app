@@ -237,10 +237,10 @@ class PeriodSummary
     private function carriedInto(Period $period, Period $first, Collection $categories): array
     {
         $rolling = $categories->where('rollover', true)->pluck('id')->all();
-        $carried = array_fill_keys($rolling, 0);
         if ($rolling === []) {
-            return $carried;
+            return [];
         }
+        $carried = $this->startingReserves($first, $rolling);
 
         for ($p = $first; $p->start->lt($period->start); $p = $p->next()) {
             $stats = $this->stats($p);
@@ -252,6 +252,36 @@ class PeriodSummary
         }
 
         return $carried;
+    }
+
+    /**
+     * What each rolling-over category already has put aside when the budget
+     * starts. The app assumes money has been set aside for each bill since
+     * its last due date, so a bill due soon after starting isn't a shortfall:
+     * rent due 11 days into a 30-day cycle starts with about 2/3 of it saved.
+     *
+     * @param  list<int>  $rolling
+     * @return array<int, int>
+     */
+    private function startingReserves(Period $first, array $rolling): array
+    {
+        $reserves = array_fill_keys($rolling, 0);
+        foreach ($this->items as $item) {
+            if ($item->direction !== RecurringDirection::Expense
+                || ! in_array($item->category_id, $rolling, true)
+                || ($item->starts_on !== null && $item->starts_on->gt($first->start))) {
+                continue;
+            }
+            $next = $item->datesBetween($first->start, $first->start->addYears(2))[0] ?? null;
+            if ($next === null) {
+                continue;
+            }
+            $cycleDays = 365.25 / $item->scheduleObject()->frequency->perYear();
+            $saved = max(0.0, min(1.0, 1 - $first->start->diffInDays($next) / $cycleDays));
+            $reserves[$item->category_id] += (int) round($this->homeAmounts[$item->id] * $saved);
+        }
+
+        return $reserves;
     }
 
     /**

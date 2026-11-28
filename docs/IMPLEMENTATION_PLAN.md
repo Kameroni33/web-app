@@ -251,6 +251,8 @@ The budget spreads each recurring item evenly across periods, so a monthly bill 
 
 Rent of $1,500 a month in a two-week budget sets aside $1,500 × 12 ÷ 26 = $692.31 every period. A category's budget for a period is that set-aside plus whatever is allocated to it by hand. On the due date the full bill counts as spent. In a category that rolls over, the leftover set-aside carries forward, so the rolled-over balance *is* the reserve that pays the bill.
 
+When the budget starts, each bill's category is assumed to have already set aside the share of the bill since its last due date, so rent due a week after starting isn't shown as a shortfall.
+
 Income works the same way: the budget plans against evened-out income, and Insights also shows the paydays that actually land in the period. Income not allocated to any category shows as **Unallocated**.
 
 ### Currency
