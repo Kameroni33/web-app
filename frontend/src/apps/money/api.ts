@@ -27,7 +27,14 @@ export interface Account {
 }
 
 export type Frequency =
-  'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'quarterly' | 'semiannual' | 'yearly'
+  | 'weekly'
+  | 'biweekly'
+  | 'fourweekly'
+  | 'semimonthly'
+  | 'monthly'
+  | 'quarterly'
+  | 'semiannual'
+  | 'yearly'
 
 export type ScheduleRule = 'day' | 'last_day' | 'nth_weekday' | 'last_weekday'
 
@@ -61,7 +68,7 @@ export type RecurringInput = Partial<
   Omit<RecurringItem, 'id' | 'next_on' | 'changes' | 'dates' | 'position'>
 >
 
-export type BudgetPeriod = 'weekly' | 'biweekly' | 'semimonthly' | 'monthly'
+export type BudgetPeriod = 'weekly' | 'biweekly' | 'fourweekly' | 'semimonthly' | 'monthly'
 
 export interface Budget {
   period: BudgetPeriod

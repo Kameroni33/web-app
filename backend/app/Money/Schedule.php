@@ -9,12 +9,12 @@ use Carbon\CarbonInterface;
 /**
  * When a recurring item happens. Stored as JSON on the item:
  *
- *   frequency  weekly | biweekly | semimonthly | monthly | quarterly | semiannual | yearly
+ *   frequency  weekly | biweekly | fourweekly | semimonthly | monthly | quarterly | semiannual | yearly
  *   first_on   the first date (Y-m-d), or null when the dates aren't known
  *   rule       monthly and longer: day | last_day | nth_weekday | last_weekday
  *   days       semimonthly: two days of the month, e.g. [1, 15] (31 = last day)
  *
- * Weekly and every-2-weeks repeat from first_on. Monthly and longer repeat
+ * Weekly, every-2-weeks and every-4-weeks repeat from first_on. Monthly and longer repeat
  * every N months from first_on's month, on the day the rule picks. "day"
  * clamps, so the 31st falls on the last day of shorter months.
  */
@@ -86,6 +86,7 @@ final readonly class Schedule
         $dates = match ($this->frequency) {
             Frequency::Weekly => $this->everyDays(7, $from, $to),
             Frequency::Biweekly => $this->everyDays(14, $from, $to),
+            Frequency::FourWeekly => $this->everyDays(28, $from, $to),
             Frequency::Semimonthly => $this->twiceMonthly($from, $to),
             default => $this->everyMonths($this->frequency->months(), $from, $to),
         };

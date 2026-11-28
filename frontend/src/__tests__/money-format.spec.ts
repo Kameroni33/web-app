@@ -20,6 +20,9 @@ describe('money format helpers', () => {
     expect(perPeriod(150000, 'monthly', 'biweekly')).toBe(69231)
     expect(perPeriod(120000, 'yearly', 'monthly')).toBe(10000)
     expect(perPeriod(5000, 'biweekly', 'biweekly')).toBe(5000)
+    // Every 4 weeks is 13 times a year, so it isn't the same as monthly.
+    expect(perPeriod(150000, 'fourweekly', 'biweekly')).toBe(75000)
+    expect(perPeriod(150000, 'monthly', 'fourweekly')).toBe(138462)
   })
 
   it('describes schedules', () => {

@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 /**
  * One budget period: start and end dates, both included.
  *
- * Weekly and every-2-weeks periods line up with the anchor date (usually a
+ * Weekly, every-2-weeks and every-4-weeks periods line up with the anchor date (usually a
  * payday). Monthly periods start on the anchor's day of the month (clamped).
  * Twice-a-month periods run 1st-14th and 15th-end of month.
  */
@@ -30,6 +30,7 @@ final readonly class Period
         [$start, $end] = match ($type) {
             BudgetPeriod::Weekly => self::everyDays(7, $anchor, $date),
             BudgetPeriod::Biweekly => self::everyDays(14, $anchor, $date),
+            BudgetPeriod::FourWeekly => self::everyDays(28, $anchor, $date),
             BudgetPeriod::Semimonthly => $date->day < 15
                 ? [$date->startOfMonth(), $date->day(14)]
                 : [$date->day(15), $date->endOfMonth()->startOfDay()],

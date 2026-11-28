@@ -32,6 +32,11 @@ class ScheduleTest extends TestCase
                 '2026-11-20', '2026-12-31',
                 ['2026-11-20', '2026-12-04', '2026-12-18'],
             ],
+            'every 4 weeks is 13 times a year, not monthly' => [
+                ['frequency' => 'fourweekly', 'first_on' => '2026-11-27'],
+                '2026-11-01', '2027-01-31',
+                ['2026-11-27', '2026-12-25', '2027-01-22'],
+            ],
             'weekly, starting after the range opens' => [
                 ['frequency' => 'weekly', 'first_on' => '2026-12-10'],
                 '2026-12-01', '2026-12-24',

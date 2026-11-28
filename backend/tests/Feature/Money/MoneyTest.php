@@ -223,6 +223,12 @@ class MoneyTest extends TestCase
 
         // Next period: no rent due, the set-aside keeps refilling, groceries roll over.
         $next = collect($this->getJson("/api/money/spaces/{$space}/summary?date=2026-12-10")->json('data.categories'))->keyBy('name');
+
+        // Every 4 weeks is 13 times a year: the same rent sets aside more per period than monthly.
+        $this->putJson("/api/money/spaces/{$space}/budget", ['period' => 'fourweekly'])->assertOk();
+        $fourWeekly = collect($this->getJson("/api/money/spaces/{$space}/summary")->json('data.categories'))->keyBy('name');
+        $this->assertSame(138462, $fourWeekly['Housing']['set_aside']);
+        $this->putJson("/api/money/spaces/{$space}/budget", ['period' => 'biweekly'])->assertOk();
         $this->assertSame([15022, 69231, 0, 84253], [$next['Housing']['carried'], $next['Housing']['budget'], $next['Housing']['upcoming'], $next['Housing']['remaining']]);
         $this->assertSame(25450, $next['Groceries']['carried']);
     }

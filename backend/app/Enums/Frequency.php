@@ -9,6 +9,7 @@ enum Frequency: string
 {
     case Weekly = 'weekly';
     case Biweekly = 'biweekly';
+    case FourWeekly = 'fourweekly';
     case Semimonthly = 'semimonthly';
     case Monthly = 'monthly';
     case Quarterly = 'quarterly';
@@ -23,6 +24,7 @@ enum Frequency: string
         return match ($this) {
             self::Weekly => 52,
             self::Biweekly => 26,
+            self::FourWeekly => 13,
             self::Semimonthly => 24,
             self::Monthly => 12,
             self::Quarterly => 4,

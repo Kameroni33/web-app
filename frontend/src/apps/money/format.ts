@@ -89,6 +89,7 @@ export function daysUntil(ymd: string): number {
 export const FREQUENCIES: { value: Frequency; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'biweekly', label: 'Every 2 weeks' },
+  { value: 'fourweekly', label: 'Every 4 weeks' },
   { value: 'semimonthly', label: 'Twice a month' },
   { value: 'monthly', label: 'Monthly' },
   { value: 'quarterly', label: 'Every 3 months' },
@@ -99,6 +100,7 @@ export const FREQUENCIES: { value: Frequency; label: string }[] = [
 export const PERIODS: { value: BudgetPeriod; label: string }[] = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'biweekly', label: 'Every 2 weeks' },
+  { value: 'fourweekly', label: 'Every 4 weeks' },
   { value: 'semimonthly', label: 'Twice a month' },
   { value: 'monthly', label: 'Monthly' },
 ]
@@ -106,6 +108,7 @@ export const PERIODS: { value: BudgetPeriod; label: string }[] = [
 const PER_YEAR: Record<Frequency, number> = {
   weekly: 52,
   biweekly: 26,
+  fourweekly: 13,
   semimonthly: 24,
   monthly: 12,
   quarterly: 4,
@@ -147,7 +150,7 @@ export function describeSchedule(schedule: Schedule): string {
     return `${frequency}, ${days.join(' and ')}`
   }
   if (!schedule.first_on) return `${frequency}, dates unknown`
-  if (schedule.frequency === 'weekly' || schedule.frequency === 'biweekly') {
+  if (['weekly', 'biweekly', 'fourweekly'].includes(schedule.frequency)) {
     return `${frequency}, ${WEEKDAYS[parseDate(schedule.first_on).getDay()]}s`
   }
   const label = ruleLabels(schedule.first_on)[schedule.rule]

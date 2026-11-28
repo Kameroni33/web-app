@@ -9,6 +9,7 @@ enum BudgetPeriod: string
 {
     case Weekly = 'weekly';
     case Biweekly = 'biweekly';
+    case FourWeekly = 'fourweekly';
     case Semimonthly = 'semimonthly';
     case Monthly = 'monthly';
 

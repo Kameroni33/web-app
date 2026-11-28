@@ -27,6 +27,7 @@ class PeriodTest extends TestCase
             'every 2 weeks, after the anchor' => [BudgetPeriod::Biweekly, '2026-11-06', '2026-11-28', '2026-11-20', '2026-12-03'],
             'every 2 weeks, on a start day' => [BudgetPeriod::Biweekly, '2026-11-06', '2026-11-20', '2026-11-20', '2026-12-03'],
             'every 2 weeks, before the anchor' => [BudgetPeriod::Biweekly, '2026-11-06', '2026-11-01', '2026-10-23', '2026-11-05'],
+            'every 4 weeks' => [BudgetPeriod::FourWeekly, '2026-11-06', '2026-12-10', '2026-12-04', '2026-12-31'],
             'weekly' => [BudgetPeriod::Weekly, '2026-11-02', '2026-11-28', '2026-11-23', '2026-11-29'],
             'monthly from the 1st' => [BudgetPeriod::Monthly, '2026-01-01', '2026-11-28', '2026-11-01', '2026-11-30'],
             'monthly from the 15th, early in a month' => [BudgetPeriod::Monthly, '2026-01-15', '2026-12-03', '2026-11-15', '2026-12-14'],
