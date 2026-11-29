@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Labels for where money came from, in a hand-picked order. Archived
- * rather than deleted.
+ * rather than deleted, unless nothing uses an archived one.
  */
 class AccountController extends Controller
 {
@@ -51,6 +51,16 @@ class AccountController extends Controller
         return response()->json(['data' => $this->present($account)]);
     }
 
+    public function destroy(MoneySpace $space, MoneyAccount $account): Response
+    {
+        abort_if($account->archived_at === null, 422, 'Archive it before deleting it.');
+        abort_if($account->isInUse(), 422, 'Expenses or bills still use it, so it can only be archived.');
+
+        $account->delete();
+
+        return response()->noContent();
+    }
+
     /**
      * Save a hand-picked order: the ids from top to bottom.
      */
@@ -71,10 +81,15 @@ class AccountController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, archived: bool}
+     * @return array{id: int, name: string, archived: bool, in_use: bool}
      */
     private function present(MoneyAccount $account): array
     {
-        return ['id' => $account->id, 'name' => $account->name, 'archived' => $account->archived_at !== null];
+        return [
+            'id' => $account->id,
+            'name' => $account->name,
+            'archived' => $account->archived_at !== null,
+            'in_use' => $account->isInUse(),
+        ];
     }
 }

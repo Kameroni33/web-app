@@ -17,12 +17,16 @@ export interface Category {
   id: number
   name: string
   archived: boolean
+  /** Used by an expense or bill: can be archived but not deleted. */
+  in_use: boolean
 }
 
 export interface Account {
   id: number
   name: string
   archived: boolean
+  /** Used by an expense or bill: can be archived but not deleted. */
+  in_use: boolean
 }
 
 export type Frequency =
@@ -233,12 +237,15 @@ export const updateCategory = (
   id: number,
   input: Partial<Pick<Category, 'name' | 'archived'>>,
 ) => send<Category>('patch', `${base(space)}/categories/${id}`, input)
+export const deleteCategory = (space: number, id: number) =>
+  remove(`${base(space)}/categories/${id}`)
 export const orderCategories = (space: number, ids: number[]) =>
   send<void>('put', `${base(space)}/categories/order`, { ids })
 
 export const listAccounts = (space: number) => get<Account[]>(`${base(space)}/accounts`)
 export const createAccount = (space: number, name: string) =>
   send<Account>('post', `${base(space)}/accounts`, { name })
+export const deleteAccount = (space: number, id: number) => remove(`${base(space)}/accounts/${id}`)
 export const orderAccounts = (space: number, ids: number[]) =>
   send<void>('put', `${base(space)}/accounts/order`, { ids })
 export const updateAccount = (

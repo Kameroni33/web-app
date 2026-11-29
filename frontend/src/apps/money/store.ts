@@ -143,6 +143,17 @@ export const useMoneyStore = defineStore('money', () => {
     return [...moved, ...all.filter((x) => !ids.has(x.id))]
   }
 
+  /** Only archived ones that nothing uses; the server refuses anything else. */
+  async function deleteCategory(categoryId: number): Promise<void> {
+    await api.deleteCategory(id(), categoryId)
+    categories.value = categories.value.filter((c) => c.id !== categoryId)
+  }
+
+  async function deleteAccount(accountId: number): Promise<void> {
+    await api.deleteAccount(id(), accountId)
+    accounts.value = accounts.value.filter((a) => a.id !== accountId)
+  }
+
   async function reorderCategories(moved: api.Category[]): Promise<void> {
     categories.value = withOrder(categories.value, moved)
     await api.orderCategories(
@@ -230,6 +241,8 @@ export const useMoneyStore = defineStore('money', () => {
     updateCategory,
     reorderCategories,
     reorderAccounts,
+    deleteCategory,
+    deleteAccount,
     addAccount,
     updateAccount,
     saveCards,

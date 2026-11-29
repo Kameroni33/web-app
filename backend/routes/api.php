@@ -101,9 +101,9 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 
                 Route::put('categories/order', [CategoryController::class, 'order'])->name('categories.order');
-                Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update']);
+                Route::apiResource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
                 Route::put('accounts/order', [AccountController::class, 'order'])->name('accounts.order');
-                Route::apiResource('accounts', AccountController::class)->only(['index', 'store', 'update']);
+                Route::apiResource('accounts', AccountController::class)->only(['index', 'store', 'update', 'destroy']);
 
                 Route::put('recurring/order', [RecurringItemController::class, 'order'])->name('recurring.order');
                 Route::apiResource('recurring', RecurringItemController::class)

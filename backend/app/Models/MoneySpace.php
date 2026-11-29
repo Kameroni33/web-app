@@ -19,7 +19,7 @@ class MoneySpace extends Model
      * Categories a new space starts with.
      */
     public const DEFAULT_CATEGORIES = [
-        'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun',
+        'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Leisure',
     ];
 
     /**

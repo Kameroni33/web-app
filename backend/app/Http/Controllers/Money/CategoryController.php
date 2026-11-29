@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * A space's categories. Archiving hides one from pickers but keeps it on
- * old expenses; there is no delete.
+ * old expenses. Only an archived category that nothing uses can be deleted.
  */
 class CategoryController extends Controller
 {
@@ -52,6 +52,16 @@ class CategoryController extends Controller
         return response()->json(['data' => $this->present($category)]);
     }
 
+    public function destroy(MoneySpace $space, MoneyCategory $category): Response
+    {
+        abort_if($category->archived_at === null, 422, 'Archive it before deleting it.');
+        abort_if($category->isInUse(), 422, 'Expenses or bills still use it, so it can only be archived.');
+
+        $category->delete();
+
+        return response()->noContent();
+    }
+
     public function order(Request $request, MoneySpace $space): Response
     {
         $data = $request->validate([
@@ -69,7 +79,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, archived: bool}
+     * @return array{id: int, name: string, archived: bool, in_use: bool}
      */
     private function present(MoneyCategory $category): array
     {
@@ -77,6 +87,7 @@ class CategoryController extends Controller
             'id' => $category->id,
             'name' => $category->name,
             'archived' => $category->archived_at !== null,
+            'in_use' => $category->isInUse(),
         ];
     }
 }

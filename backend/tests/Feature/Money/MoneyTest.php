@@ -48,7 +48,7 @@ class MoneyTest extends TestCase
             ->assertJsonPath('data.0.is_owner', true)
             ->assertJsonPath('data.0.current', true);
         $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.*.name', [
-            'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun',
+            'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Leisure',
         ]);
         $this->getJson("/api/money/spaces/{$space}/budget")->assertJsonPath('data.period', 'monthly');
         $this->assertSame(1, MoneySpace::count());
@@ -140,7 +140,7 @@ class MoneyTest extends TestCase
     public function test_categories_and_accounts_from_another_space_are_rejected(): void
     {
         $theirs = $this->openMoney(Profile::factory()->create());
-        $theirCategory = $this->categoryId($theirs, 'Fun');
+        $theirCategory = $this->categoryId($theirs, 'Leisure');
         $mine = $this->openMoney(Profile::factory()->create());
 
         $this->postJson("/api/money/spaces/{$mine}/expenses", ['amount' => 100, 'splits' => [['category_id' => $theirCategory]]])
@@ -302,6 +302,35 @@ class MoneyTest extends TestCase
         $reversed = array_reverse($categories);
         $this->putJson("/api/money/spaces/{$space}/categories/order", ['ids' => $reversed])->assertNoContent();
         $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.*.id', $reversed);
+    }
+
+    public function test_only_archived_categories_and_accounts_that_nothing_uses_can_be_deleted(): void
+    {
+        $space = $this->openMoney(Profile::factory()->create());
+        $groceries = $this->categoryId($space, 'Groceries');
+        $transport = $this->categoryId($space, 'Transport');
+        $cash = $this->postJson("/api/money/spaces/{$space}/accounts", ['name' => 'Cash'])->assertJsonPath('data.in_use', false)->json('data.id');
+        $this->postJson("/api/money/spaces/{$space}/expenses", [
+            'description' => 'Sobeys', 'amount' => 500, 'account_id' => $cash, 'splits' => [['category_id' => $groceries]],
+        ])->assertCreated();
+
+        // Not archived yet.
+        $this->deleteJson("/api/money/spaces/{$space}/categories/{$transport}")->assertUnprocessable();
+
+        // Archived but used by an expense: archive only.
+        $this->patchJson("/api/money/spaces/{$space}/categories/{$groceries}", ['archived' => true])->assertJsonPath('data.in_use', true);
+        $this->deleteJson("/api/money/spaces/{$space}/categories/{$groceries}")->assertUnprocessable();
+        $this->patchJson("/api/money/spaces/{$space}/accounts/{$cash}", ['archived' => true]);
+        $this->deleteJson("/api/money/spaces/{$space}/accounts/{$cash}")->assertUnprocessable();
+
+        // Archived and unused: gone.
+        $this->patchJson("/api/money/spaces/{$space}/categories/{$transport}", ['archived' => true])->assertJsonPath('data.in_use', false);
+        $this->deleteJson("/api/money/spaces/{$space}/categories/{$transport}")->assertNoContent();
+        $this->assertNotContains($transport, $this->getJson("/api/money/spaces/{$space}/categories")->json('data.*.id'));
+
+        $unused = $this->postJson("/api/money/spaces/{$space}/accounts", ['name' => 'Old card'])->json('data.id');
+        $this->patchJson("/api/money/spaces/{$space}/accounts/{$unused}", ['archived' => true]);
+        $this->deleteJson("/api/money/spaces/{$space}/accounts/{$unused}")->assertNoContent();
     }
 
     public function test_insight_card_settings_are_per_member(): void

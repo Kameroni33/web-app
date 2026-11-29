@@ -69,12 +69,27 @@ async function run(action: () => Promise<unknown>): Promise<void> {
   }
 }
 
-function moveCard(index: number, by: -1 | 1): void {
-  const next = [...money$.cards]
-  const to = index + by
-  if (to < 0 || to >= next.length) return
-  ;[next[index], next[to]] = [next[to]!, next[index]!]
-  void run(() => money$.saveCards(next))
+/** An editable copy of the card list, so it can be dragged into a new order. */
+const cardOrder = ref<CardSetting[]>([])
+watch(
+  () => money$.cards,
+  (cards) => (cardOrder.value = [...cards]),
+  { immediate: true },
+)
+
+/** Which row's Delete was tapped once ("category-3"); a second tap deletes. */
+const confirming = ref<string | null>(null)
+
+function confirmDelete(kind: 'category' | 'account', itemId: number): void {
+  const key = `${kind}-${itemId}`
+  if (confirming.value !== key) {
+    confirming.value = key
+    return
+  }
+  confirming.value = null
+  void run(() =>
+    kind === 'category' ? money$.deleteCategory(itemId) : money$.deleteAccount(itemId),
+  )
 }
 
 function toggleCard(card: CardSetting): void {
@@ -170,32 +185,22 @@ onMounted(() =>
     <template v-if="money$.ready">
       <section class="card stack">
         <h2>Insights Cards</h2>
-        <ul class="list">
-          <li v-for="(card, index) in money$.cards" :key="card.id" class="line">
+        <VueDraggable
+          v-model="cardOrder"
+          tag="ul"
+          class="list"
+          handle=".handle"
+          :animation="150"
+          @end="run(() => money$.saveCards(cardOrder))"
+        >
+          <li v-for="card in cardOrder" :key="card.id" class="line">
+            <DragHandle />
             <label class="check grow">
               <input type="checkbox" :checked="card.visible" @change="toggleCard(card)" />
               {{ CARD_NAMES[card.id] }}
             </label>
-            <button
-              type="button"
-              class="link"
-              :disabled="index === 0"
-              aria-label="Move up"
-              @click="moveCard(index, -1)"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              class="link"
-              :disabled="index === money$.cards.length - 1"
-              aria-label="Move down"
-              @click="moveCard(index, 1)"
-            >
-              ↓
-            </button>
           </li>
-        </ul>
+        </VueDraggable>
       </section>
 
       <section class="card stack">
@@ -224,6 +229,14 @@ onMounted(() =>
               @click="run(() => money$.updateCategory(c.id, { archived: !c.archived }))"
             >
               {{ c.archived ? 'Restore' : 'Archive' }}
+            </button>
+            <button
+              v-if="c.archived && !c.in_use"
+              type="button"
+              class="link danger-link"
+              @click="confirmDelete('category', c.id)"
+            >
+              {{ confirming === `category-${c.id}` ? 'Delete for good' : 'Delete' }}
             </button>
           </li>
         </VueDraggable>
@@ -266,6 +279,14 @@ onMounted(() =>
               @click="run(() => money$.updateAccount(a.id, { archived: !a.archived }))"
             >
               {{ a.archived ? 'Restore' : 'Archive' }}
+            </button>
+            <button
+              v-if="a.archived && !a.in_use"
+              type="button"
+              class="link danger-link"
+              @click="confirmDelete('account', a.id)"
+            >
+              {{ confirming === `account-${a.id}` ? 'Delete for good' : 'Delete' }}
             </button>
           </li>
         </VueDraggable>
@@ -367,7 +388,9 @@ h2 {
   padding: 0.35rem 0;
 }
 
-.line.archived {
+/* Fade the name, not the Restore and Delete buttons. */
+.line.archived input,
+.line.archived .handle {
   opacity: 0.55;
 }
 

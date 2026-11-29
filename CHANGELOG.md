@@ -12,7 +12,8 @@ User-visible changes, newest first. Every branch that changes what people see ad
 ### Money
 - "Every 4 weeks" is its own option next to "Monthly", for bills, income and the budget period.
 - Bills can be dragged into your own order, or sorted A–Z, by date or by category.
-- Categories and accounts are put in your own order by dragging, like bills.
+- Categories, accounts and Insights cards are put in your own order by dragging, like bills.
+- Archived categories and accounts that nothing uses can be deleted.
 - Back links and saving return to the page you came from.
 - A monthly budget picks its start day from a list.
 - Much less explanation text.
@@ -20,7 +21,7 @@ User-visible changes, newest first. Every branch that changes what people see ad
 - Removing a receipt is a button on the photo's corner.
 - The currency next to an amount is a plain tap-to-change box.
 - The budget's Bills section is now "Bills & Subscriptions".
-- New spaces start with a Utilities category instead of Bills and Subscriptions, and without Savings.
+- New spaces start with a Utilities category instead of Bills and Subscriptions, Leisure instead of Fun, and without Savings.
 - Carry-over is gone for now: every period starts fresh.
 - Finished periods show how far under or over budget they ended, and a new Past Periods card lists the last six.
 

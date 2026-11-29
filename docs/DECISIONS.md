@@ -4,6 +4,7 @@ Settled choices, newest first, one line each with the reason. Add a line when a 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | Categories and accounts can be deleted only when archived and unused (no expense or bill points at them); the default "Fun" is now "Leisure"; Insights cards are ordered by dragging too | Purge mistakes without ever losing the label on past expenses |
 | 2026-11-29 | Categories and accounts keep a hand-picked order, set by dragging a handle (replaces A–Z accounts and the ↑ button) | Same ordering everywhere; the most-used ones go on top |
 | 2026-11-29 | Money: carry-over removed for now (replaces the per-category carry-over and starting-reserve decisions below); finished periods show how far under or over budget they ended. Savings is no longer a default category | Carry-over raised too many questions and edge cases; under/over shows the same information simply |
 | 2026-11-29 | Money categories say what money is for (Housing, Utilities, Groceries…); "bills" and "subscriptions" are kinds of recurring cost, not categories | A bill or subscription still belongs to a purpose, like rent to Housing |
