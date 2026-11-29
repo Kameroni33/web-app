@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Cut a release: bump the version, commit, and tag it.
+# Cut a release: bump the version, turn the changelog's Unreleased section
+# into the new version, commit, and tag it with those notes.
 #
 # Versions are YEAR.M.P (calendar versioning): P counts releases within the
 # month and resets when the month changes, e.g. 2026.11.0, 2026.11.1, 2026.12.0.
@@ -10,12 +11,19 @@
 #
 # Usage: scripts/release.sh            # next version
 #        scripts/release.sh 2026.11.4  # explicit version
-# Then push with tags and deploy (git pull && docker compose up -d --build).
+# Then: git push --follow-tags, and deploy (see docs/DEVELOPMENT.md).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ -n "$(git status --porcelain)" ]]; then
   echo "Working tree has uncommitted changes; commit or stash them first." >&2
+  exit 1
+fi
+
+# The notes: everything between "## Unreleased" and the next "## " heading.
+notes=$(awk '/^## Unreleased[[:space:]]*$/ { found = 1; next } /^## / { if (found) exit } found' CHANGELOG.md)
+if [[ -z "$(tr -d '[:space:]' <<<"$notes")" ]]; then
+  echo "CHANGELOG.md has nothing under \"## Unreleased\"; add the changes first." >&2
   exit 1
 fi
 
@@ -45,7 +53,13 @@ grep -q "'version' => '$next'," backend/config/app.php || {
   echo "Couldn't update the version in backend/config/app.php." >&2
   exit 1
 }
-git add frontend/package.json frontend/package-lock.json backend/config/app.php
+
+# Keep an empty Unreleased section on top; the old notes become the new version.
+heading="## $next · $(date +%F)"
+awk -v heading="$heading" '/^## Unreleased[[:space:]]*$/ && !done { print; print ""; print heading; done = 1; next } { print }' \
+  CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
+
+git add frontend/package.json frontend/package-lock.json backend/config/app.php CHANGELOG.md
 git commit -q -m "Release v$next"
-git tag -a "v$next" -m "Release v$next"
+printf 'Release v%s\n%s\n' "$next" "$notes" | git tag -a "v$next" -F -
 echo "Released v$next (was $current). Push with: git push --follow-tags"

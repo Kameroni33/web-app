@@ -1,5 +1,7 @@
 # Personal Tools PWA — Implementation Plan
 
+> **Historical.** The original plan from Nov 4, 2026, kept for the reasoning behind early choices. Parts are out of date (hosting moved from a home box to AWS Lightsail). Current docs: [ARCHITECTURE](../ARCHITECTURE.md), [ROADMAP](../ROADMAP.md), [DECISIONS](../DECISIONS.md), [apps/](../apps/).
+
 Nov 4, 2026 · Kameron
 
 ## Overview & goals
@@ -208,113 +210,6 @@ Development runs on the laptop; going live means moving the database to the home
 - Move steps: `scripts/db-dump.sh` on the old host, copy the dump and `.env`, `docker compose up -d`, `scripts/db-restore.sh <dump>`, then `php artisan migrate --force`.
 - The laptop-only `compose.dev.yaml` overlay is enabled through `COMPOSE_FILE` in `.env`; leave it out of the server's `.env`.
 
-## Money app
-
-Nov 28, 2026. A personal budget and spending tracker. It plans money (income, bills, a budget per pay period) and records spending (quick expense entry, receipts), then compares the two on an Insights home. It never tracks account balances; banks' apps do that.
-
-**Decisions so far**
-
-| Question | Decision |
-| --- | --- |
-| How recurring costs count as spent | Automatically on their due date. Variable bills carry an estimate; the real amount can be entered when it's known. Expenses are only for everything else |
-| Leftover money at the end of a period | Per-category rollover setting |
-| Tax | Left out of the first version (information only, if ever) |
-| Currencies | CAD and USD. Bank of Canada daily rates, fetched automatically |
-| Extra access gate | None for now |
-
-### Concepts
-
-| Thing | What it is |
-| --- | --- |
-| Space | Where all money data lives. Each profile gets one automatically; the owner can share it with people they already know (same account or a shared family). Every member can view and edit everything |
-| Category | A budget line (Rent, Groceries, Subscriptions…). Unique to a space; archived rather than deleted; rolls over or resets each period |
-| Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; archived rather than deleted |
-| Recurring item | Income or a bill: name, amount, currency, category, schedule, optional start and end dates |
-| Budget | The period length (weekly, every two weeks, twice a month, monthly), the date periods line up with, and an amount allocated to each category |
-| Expense | Description, amount, currency, date, optional account, one or more category splits, optional receipt photo |
-
-### Schedules
-
-One schedule engine produces every pay date and due date, for the budget, Insights and (later) reminders.
-
-- Frequencies: weekly, every 2 weeks, twice a month (two days of the month, e.g. 1st and 15th), monthly, quarterly, every 6 months, yearly.
-- Monthly and longer: on a day of the month (clamped, so "the 31st" is the last day in shorter months), on the last day, or on the nth weekday (e.g. 2nd Tuesday).
-- Weekly and every 2 weeks: from a first date, which sets the weekday.
-- The schedule can be left unknown. The item still counts toward the budget; it just has no due dates.
-- Each item has optional `starts_on` and `ends_on`.
-
-### Setting money aside
-
-The budget spreads each recurring item evenly across periods, so a monthly bill in a two-week budget never leaves one period empty and the next one double.
-
-`per-period amount = amount × times per year ÷ periods per year`
-
-Rent of $1,500 a month in a two-week budget sets aside $1,500 × 12 ÷ 26 = $692.31 every period. A category's budget for a period is that set-aside plus whatever is allocated to it by hand. On the due date the full bill counts as spent. In a category that rolls over, the leftover set-aside carries forward, so the rolled-over balance *is* the reserve that pays the bill.
-
-When the budget starts, each bill's category is assumed to have already set aside the share of the bill since its last due date, so rent due a week after starting isn't shown as a shortfall.
-
-Income works the same way: the budget plans against evened-out income, and Insights also shows the paydays that actually land in the period. Income not allocated to any category shows as **Unallocated**.
-
-### Currency
-
-- Amounts are integer cents plus a currency code.
-- Each space has a home currency (CAD by default).
-- An expense saves its original amount and the home-currency amount at that day's rate, so history never changes.
-- Projections for recurring items in the other currency use the latest rate.
-- A daily scheduled job fetches USD/CAD from the Bank of Canada Valet API. A missing day uses the most recent earlier rate.
-
-### Expenses
-
-- Quick entry first: amount, description, today's date and the space's currency are filled or focused for you. Typing a description suggests earlier ones and fills in their category and account.
-- Splits: every expense has one or more `(category, amount)` lines. Percentages are only a way of entering them; amounts are stored, and the last line takes the rounding.
-- Receipts: the browser shrinks the photo before uploading; the server re-encodes it to WebP (which also drops location data) and stores it in Postgres, so the nightly backup covers it.
-- "Look at later": an expense missing its amount, description or category is incomplete, and incomplete expenses are listed in a queue. A photo-only capture is an expense with nothing but a receipt. OCR later fills these in from a background job.
-- Descriptions are encrypted at rest. Amounts, dates and category IDs stay plain so totals can be calculated in the database.
-
-### Insights
-
-The Money home is a column of cards. Each member chooses which cards are shown and in what order; the choice is saved per space.
-
-First cards:
-
-- **Next up:** the next bill or payday.
-- **This period:** income, spent, still to come, and what's left, as a stacked bar.
-- **Categories:** each category's spending against its budget, including rollover.
-- **Coming up:** bills and paydays in the rest of the period.
-- **Look at later:** how many expenses are incomplete.
-- **Recent:** the last few expenses.
-
-The server returns one summary of a period (any period, so Insights can step back and forward), and every card reads from it.
-
-### Data model
-
-```
-money_spaces            id, name, owner_profile_id, home_currency
-money_space_members     space_id, profile_id, settings (json: insight cards), last_opened_at
-money_categories        space_id, name, rollover, position, archived_at
-money_accounts          space_id, name, archived_at
-money_recurring_items   space_id, direction (income|expense), name, amount, currency,
-                        category_id, account_id, is_estimate, schedule (json), starts_on, ends_on
-money_occurrences       recurring_item_id, due_on, amount, skipped   (only dates that were changed)
-money_budgets           space_id, period, anchor_on   (one per space for now)
-money_allocations       budget_id, category_id, amount
-money_expenses          space_id, description*, amount, currency, home_amount, spent_on,
-                        account_id, created_by_profile_id
-money_expense_splits    expense_id, category_id, amount
-money_receipts          expense_id, mime_type, image
-money_exchange_rates    currency, rate_on, rate_to_cad
-```
-`*` encrypted
-
-The last-used space is the membership with the latest `last_opened_at`, so it follows the person between devices.
-
-### Later
-
-- Reminders and notifications (bill due, category spent) from the scheduler, by web push or email. They read the same schedule engine and occurrences.
-- Budget versions that take effect from a date, so changing allocations doesn't rewrite past periods. Same for changing a recurring item's amount (today: end the old item, start a new one).
-- OCR for receipts, offline capture, bank CSV import.
-- Moving payday off weekends and holidays.
-
 ## PWA & install experience
 
 Family install the app from a link, with a short illustrated guide per platform. No app store involved.
@@ -341,7 +236,7 @@ The gift tracker ships by mid-to-late November; everything after it follows with
    - Done when: automated tests prove a recipient can never see claims on their own list via the API.
 4. **Lists, groceries & recipes**
    - Household groups, Share table, recipe sharing to Family.
-5. **Money** (started Nov 28, ahead of phase 4; see [Money app](#money-app))
+5. **Money** (started Nov 28, ahead of phase 4; see [apps/money.md](../apps/money.md))
    - Done when: income, bills and a budget give a per-period plan, expenses can be logged from a phone in seconds, and the Insights home shows the current period.
 
 ## Open questions
