@@ -61,5 +61,6 @@ awk -v heading="$heading" '/^## Unreleased[[:space:]]*$/ && !done { print; print
 
 git add frontend/package.json frontend/package-lock.json backend/config/app.php CHANGELOG.md
 git commit -q -m "Release v$next"
-printf 'Release v%s\n%s\n' "$next" "$notes" | git tag -a "v$next" -F -
+# Verbatim, or git drops the "### Money" headings as comment lines.
+printf 'Release v%s\n%s\n' "$next" "$notes" | git tag -a --cleanup=verbatim "v$next" -F -
 echo "Released v$next (was $current). Push with: git push --follow-tags"
