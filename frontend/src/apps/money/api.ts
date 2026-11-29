@@ -239,6 +239,8 @@ export const orderCategories = (space: number, ids: number[]) =>
 export const listAccounts = (space: number) => get<Account[]>(`${base(space)}/accounts`)
 export const createAccount = (space: number, name: string) =>
   send<Account>('post', `${base(space)}/accounts`, { name })
+export const orderAccounts = (space: number, ids: number[]) =>
+  send<void>('put', `${base(space)}/accounts/order`, { ids })
 export const updateAccount = (
   space: number,
   id: number,

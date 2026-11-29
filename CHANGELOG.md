@@ -12,7 +12,7 @@ User-visible changes, newest first. Every branch that changes what people see ad
 ### Money
 - "Every 4 weeks" is its own option next to "Monthly", for bills, income and the budget period.
 - Bills can be dragged into your own order, or sorted A–Z, by date or by category.
-- Accounts are listed A–Z.
+- Categories and accounts are put in your own order by dragging, like bills.
 - Back links and saving return to the page you came from.
 - A monthly budget picks its start day from a list.
 - Much less explanation text.

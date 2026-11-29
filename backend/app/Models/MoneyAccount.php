@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Where money came from (Chequing, Mastercard, Cash). Only a label: the
  * app never tracks balances.
  */
-#[Fillable(['name', 'archived_at'])]
+#[Fillable(['name', 'position', 'archived_at'])]
 class MoneyAccount extends Model
 {
     /**

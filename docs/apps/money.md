@@ -10,7 +10,7 @@ Settled choices and why are in [DECISIONS.md](../DECISIONS.md). Status and what'
 | --- | --- |
 | Space | Where all money data lives. Each profile gets one automatically; the owner can share it with people they already know (same account or a shared family). Every member can view and edit everything |
 | Category | What the money is for (Housing, Utilities, Groceries…). Unique to a space; archived rather than deleted |
-| Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; archived rather than deleted |
+| Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; in a hand-picked order; archived rather than deleted |
 | Recurring item | Income, or a bill or subscription: name, amount, currency, category, schedule, optional start and end dates |
 | Budget | The period length (weekly, every 2 weeks, every 4 weeks, twice a month, monthly), the date or day periods line up with, and an amount allocated to each category |
 | Expense | Description, amount, currency, date, optional account, one or more category splits, optional receipt photo |
@@ -75,7 +75,7 @@ The server returns one summary of a period (any period, so Insights can step bac
 money_spaces            id, name, owner_profile_id, home_currency
 money_space_members     space_id, profile_id, settings (json: insight cards, bills_sort), last_opened_at
 money_categories        space_id, name, position, archived_at   (rollover: unused until carry-over returns)
-money_accounts          space_id, name, archived_at
+money_accounts          space_id, name, position, archived_at
 money_recurring_items   space_id, direction (income|expense), name, amount, currency,
                         category_id, account_id, is_estimate, schedule (json), starts_on, ends_on,
                         position (hand-picked order)

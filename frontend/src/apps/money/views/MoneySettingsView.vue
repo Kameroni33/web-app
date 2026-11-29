@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { VueDraggable } from 'vue-draggable-plus'
+import DragHandle from '@/components/DragHandle.vue'
 import ProfileAvatar from '@/components/ProfileAvatar.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
@@ -9,7 +11,9 @@ import {
   listMembers,
   removeMember,
   updateSpace,
+  type Account,
   type CardId,
+  type Category,
   type CardSetting,
   type Currency,
   type Members,
@@ -39,11 +43,16 @@ const CARD_NAMES: Record<CardId, string> = {
   recent: 'Recent Expenses',
 }
 
-const categories = computed(() =>
-  showArchived.value ? money$.categories : money$.categories.filter((c) => !c.archived),
-)
-const accounts = computed(() =>
-  showArchived.value ? money$.sortedAccounts : money$.activeAccounts,
+/** Editable copies of the lists, so they can be dragged into a new order. */
+const categories = ref<Category[]>([])
+const accounts = ref<Account[]>([])
+watch(
+  () => [money$.categories, money$.accounts, showArchived.value] as const,
+  ([allCategories, allAccounts, archived]) => {
+    categories.value = archived ? [...allCategories] : allCategories.filter((c) => !c.archived)
+    accounts.value = archived ? [...allAccounts] : allAccounts.filter((a) => !a.archived)
+  },
+  { immediate: true },
 )
 const archivedCount = computed(
   () =>
@@ -191,13 +200,16 @@ onMounted(() =>
 
       <section class="card stack">
         <h2>Categories</h2>
-        <ul class="list">
-          <li
-            v-for="(c, index) in categories"
-            :key="c.id"
-            class="line"
-            :class="{ archived: c.archived }"
-          >
+        <VueDraggable
+          v-model="categories"
+          tag="ul"
+          class="list"
+          handle=".handle"
+          :animation="150"
+          @end="run(() => money$.reorderCategories(categories))"
+        >
+          <li v-for="c in categories" :key="c.id" class="line" :class="{ archived: c.archived }">
+            <DragHandle />
             <input
               type="text"
               :value="c.name"
@@ -209,21 +221,12 @@ onMounted(() =>
             <button
               type="button"
               class="link"
-              :disabled="index === 0"
-              aria-label="Move up"
-              @click="run(() => money$.moveCategory(c.id, -1))"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              class="link"
               @click="run(() => money$.updateCategory(c.id, { archived: !c.archived }))"
             >
               {{ c.archived ? 'Restore' : 'Archive' }}
             </button>
           </li>
-        </ul>
+        </VueDraggable>
         <form class="add" @submit.prevent="addCategory">
           <input
             v-model="newCategory"
@@ -238,8 +241,17 @@ onMounted(() =>
 
       <section class="card stack">
         <h2>Accounts</h2>
-        <ul v-if="accounts.length" class="list">
+        <VueDraggable
+          v-if="accounts.length"
+          v-model="accounts"
+          tag="ul"
+          class="list"
+          handle=".handle"
+          :animation="150"
+          @end="run(() => money$.reorderAccounts(accounts))"
+        >
           <li v-for="a in accounts" :key="a.id" class="line" :class="{ archived: a.archived }">
+            <DragHandle />
             <input
               type="text"
               :value="a.name"
@@ -256,7 +268,7 @@ onMounted(() =>
               {{ a.archived ? 'Restore' : 'Archive' }}
             </button>
           </li>
-        </ul>
+        </VueDraggable>
         <form class="add" @submit.prevent="addAccount">
           <input
             v-model="newAccount"

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import { errorMessage } from '@/api/http'
+import DragHandle from '@/components/DragHandle.vue'
 import {
   getSummary,
   type BillSort,
@@ -261,16 +262,7 @@ onMounted(load)
           @end="run(() => money$.reorderBills(billOrder))"
         >
           <li v-for="item in billOrder" :key="item.id" class="draggable">
-            <span class="handle" aria-hidden="true">
-              <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor">
-                <circle cx="2" cy="2" r="1.5" />
-                <circle cx="8" cy="2" r="1.5" />
-                <circle cx="2" cy="8" r="1.5" />
-                <circle cx="8" cy="8" r="1.5" />
-                <circle cx="2" cy="14" r="1.5" />
-                <circle cx="8" cy="14" r="1.5" />
-              </svg>
-            </span>
+            <DragHandle />
             <RouterLink :to="{ name: 'money-recurring', params: { id: item.id } }" class="line">
               <span class="main">
                 <span class="name">{{ item.name }}</span>
@@ -430,15 +422,6 @@ h2 {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-
-.handle {
-  display: grid;
-  place-items: center;
-  padding: 0.5rem 0.2rem;
-  color: var(--muted);
-  cursor: grab;
-  touch-action: none;
 }
 
 .line {

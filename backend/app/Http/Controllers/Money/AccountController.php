@@ -7,24 +7,32 @@ use App\Models\MoneyAccount;
 use App\Models\MoneySpace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
- * Labels for where money came from. Archived rather than deleted.
+ * Labels for where money came from, in a hand-picked order. Archived
+ * rather than deleted.
  */
 class AccountController extends Controller
 {
     public function index(MoneySpace $space): JsonResponse
     {
-        return response()->json(['data' => $space->accounts()->orderBy('name')->get()->map($this->present(...))]);
+        return response()->json(['data' => $space->accounts()->orderBy('position')->orderBy('id')->get()->map($this->present(...))]);
     }
 
+    /**
+     * New accounts go to the bottom.
+     */
     public function store(Request $request, MoneySpace $space): JsonResponse
     {
-        $account = $space->accounts()->create($request->validate([
-            'name' => ['required', 'string', 'max:50'],
-        ]));
+        $account = $space->accounts()->create([
+            ...$request->validate(['name' => ['required', 'string', 'max:50']]),
+            'position' => ($space->accounts()->max('position') ?? -1) + 1,
+        ]);
 
-        return response()->json(['data' => $this->present($account)], 201);
+        return response()->json(['data' => $this->present($account->refresh())], 201);
     }
 
     public function update(Request $request, MoneySpace $space, MoneyAccount $account): JsonResponse
@@ -41,6 +49,25 @@ class AccountController extends Controller
         $account->save();
 
         return response()->json(['data' => $this->present($account)]);
+    }
+
+    /**
+     * Save a hand-picked order: the ids from top to bottom.
+     */
+    public function order(Request $request, MoneySpace $space): Response
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer', 'distinct', Rule::exists('money_accounts', 'id')->where('space_id', $space->id)],
+        ]);
+
+        DB::transaction(function () use ($data, $space) {
+            foreach ($data['ids'] as $position => $id) {
+                $space->accounts()->whereKey($id)->update(['position' => $position]);
+            }
+        });
+
+        return response()->noContent();
     }
 
     /**

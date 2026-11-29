@@ -66,6 +66,7 @@ Frontend:
 | `composables/useAppNavigation` | `startAt` (clear history: home, profile switch), `back(to)` (parent page), `backOr(fallback)` (wherever you came from) |
 | `components/BackLink.vue` | "‹ Parent" link that pops history when the parent is the previous page |
 | `components/ProfileAvatar.vue` | A profile's photo or initial |
+| `components/DragHandle.vue` | The grip for dragging rows into order with `VueDraggable` (`handle=".handle"`) |
 | `components/PhotoViewer.vue` | A photo full screen with a close button (pair it with a `?photo=1` history entry so back closes it) |
 | `select.plain` (in `main.css`) | A dropdown without arrows, for short obvious choices like a currency |
 | `components/HomeLink.vue` | Back to the app picker, clearing history |
@@ -90,5 +91,6 @@ Duplication that crept in; tidy it up the next time you touch the area:
 
 - `apps/money/components/MoneyBackLink.vue` does what a general "back to wherever you came from" `BackLink` should: move it to `components/` for every app.
 - Pill-button rows are restyled in several Money views (expense filter tabs, bill sorts, category chips) and in `CategoryFilter`: make one shared component.
+- Gifts' My List draws its own drag handle; use `components/DragHandle.vue`.
 - `apps/money/format.ts` has its own `shrinkImage`; use `utils/shrinkPhoto.ts` with a size option instead.
 - `GiftAccess` now serves Money too: rename it (e.g. `Profiles\KnownProfiles`) when next changed.

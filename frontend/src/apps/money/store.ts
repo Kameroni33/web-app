@@ -24,13 +24,7 @@ export const useMoneyStore = defineStore('money', () => {
   const space = computed(() => spaces.value.find((s) => s.id === spaceId.value) ?? null)
   const currency = computed<api.Currency>(() => space.value?.home_currency ?? 'CAD')
   const activeCategories = computed(() => categories.value.filter((c) => !c.archived))
-  /** Accounts are always listed A-Z. */
-  const sortedAccounts = computed(() =>
-    [...accounts.value].sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-    ),
-  )
-  const activeAccounts = computed(() => sortedAccounts.value.filter((a) => !a.archived))
+  const activeAccounts = computed(() => accounts.value.filter((a) => !a.archived))
   const ordered = computed(() =>
     [...recurring.value].sort((a, b) => a.position - b.position || a.id - b.id),
   )
@@ -143,16 +137,25 @@ export const useMoneyStore = defineStore('money', () => {
     categories.value = categories.value.map((c) => (c.id === saved.id ? saved : c))
   }
 
-  async function moveCategory(categoryId: number, by: -1 | 1): Promise<void> {
-    const list = [...categories.value]
-    const from = list.findIndex((c) => c.id === categoryId)
-    const to = from + by
-    if (from === -1 || to < 0 || to >= list.length) return
-    ;[list[from], list[to]] = [list[to]!, list[from]!]
-    categories.value = list
+  /** Put `moved` in this order; anything not in it (e.g. hidden archived ones) keeps its place after. */
+  function withOrder<T extends { id: number }>(all: T[], moved: T[]): T[] {
+    const ids = new Set(moved.map((m) => m.id))
+    return [...moved, ...all.filter((x) => !ids.has(x.id))]
+  }
+
+  async function reorderCategories(moved: api.Category[]): Promise<void> {
+    categories.value = withOrder(categories.value, moved)
     await api.orderCategories(
       id(),
-      list.map((c) => c.id),
+      categories.value.map((c) => c.id),
+    )
+  }
+
+  async function reorderAccounts(moved: api.Account[]): Promise<void> {
+    accounts.value = withOrder(accounts.value, moved)
+    await api.orderAccounts(
+      id(),
+      accounts.value.map((a) => a.id),
     )
   }
 
@@ -206,7 +209,6 @@ export const useMoneyStore = defineStore('money', () => {
     suggestions,
     ready,
     activeCategories,
-    sortedAccounts,
     activeAccounts,
     income,
     bills,
@@ -226,7 +228,8 @@ export const useMoneyStore = defineStore('money', () => {
     saveBudget,
     addCategory,
     updateCategory,
-    moveCategory,
+    reorderCategories,
+    reorderAccounts,
     addAccount,
     updateAccount,
     saveCards,

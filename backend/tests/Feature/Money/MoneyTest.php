@@ -287,6 +287,23 @@ class MoneyTest extends TestCase
         $this->putJson("/api/money/spaces/{$space}/settings", ['bills_sort' => 'price'])->assertJsonValidationErrors('bills_sort');
     }
 
+    public function test_accounts_and_categories_keep_a_hand_picked_order(): void
+    {
+        $space = $this->openMoney(Profile::factory()->create());
+        $add = fn (string $name) => $this->postJson("/api/money/spaces/{$space}/accounts", ['name' => $name])->assertCreated()->json('data.id');
+        [$visa, $cash, $chequing] = [$add('Visa'), $add('Cash'), $add('Chequing')];
+
+        // New accounts go to the bottom, in the order added.
+        $this->getJson("/api/money/spaces/{$space}/accounts")->assertJsonPath('data.*.id', [$visa, $cash, $chequing]);
+        $this->putJson("/api/money/spaces/{$space}/accounts/order", ['ids' => [$chequing, $visa, $cash]])->assertNoContent();
+        $this->getJson("/api/money/spaces/{$space}/accounts")->assertJsonPath('data.*.id', [$chequing, $visa, $cash]);
+
+        $categories = $this->getJson("/api/money/spaces/{$space}/categories")->json('data.*.id');
+        $reversed = array_reverse($categories);
+        $this->putJson("/api/money/spaces/{$space}/categories/order", ['ids' => $reversed])->assertNoContent();
+        $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.*.id', $reversed);
+    }
+
     public function test_insight_card_settings_are_per_member(): void
     {
         $space = $this->openMoney(Profile::factory()->create());

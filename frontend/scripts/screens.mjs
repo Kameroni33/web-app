@@ -11,7 +11,7 @@
 // Uses the Chrome already installed (CHROME_PATH, default /usr/bin/google-chrome).
 // Prints any console errors and failed API calls, and exits 1 if there were any.
 import { execSync } from 'node:child_process'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
@@ -28,7 +28,9 @@ const { values: opts, positionals: paths } = parseArgs({
 
 const codesIn = () => {
   const text = opts.log
-    ? readFileSync(opts.log, 'utf8')
+    ? existsSync(opts.log)
+      ? readFileSync(opts.log, 'utf8')
+      : ''
     : execSync('docker compose logs app', {
         cwd: '..',
         stdio: ['ignore', 'pipe', 'ignore'],
