@@ -4,6 +4,8 @@ User-visible changes, newest first. Every branch that changes what people see ad
 
 ## Unreleased
 
+## 2026.11.2 · 2026-11-28
+
 ### All apps
 - Opening a page starts at the top; Back returns to where you were.
 - Titles are title case.
