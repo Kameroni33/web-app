@@ -9,9 +9,9 @@ Settled choices and why are in [DECISIONS.md](../DECISIONS.md). Status and what'
 | Thing | What it is |
 | --- | --- |
 | Space | Where all money data lives. Each profile gets one automatically; the owner can share it with people they already know (same account or a shared family). Every member can view and edit everything |
-| Category | A budget line (Rent, Groceries, Subscriptions…). Unique to a space; archived rather than deleted; rolls over or resets each period |
+| Category | What the money is for (Housing, Utilities, Groceries…). Unique to a space; archived rather than deleted; rolls over or resets each period |
 | Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; archived rather than deleted |
-| Recurring item | Income or a bill: name, amount, currency, category, schedule, optional start and end dates |
+| Recurring item | Income, or a bill or subscription: name, amount, currency, category, schedule, optional start and end dates |
 | Budget | The period length (weekly, every 2 weeks, every 4 weeks, twice a month, monthly), the date or day periods line up with, and an amount allocated to each category |
 | Expense | Description, amount, currency, date, optional account, one or more category splits, optional receipt photo |
 

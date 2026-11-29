@@ -20,8 +20,7 @@ class MoneySpace extends Model
      */
     public const DEFAULT_CATEGORIES = [
         ['Housing', true],
-        ['Bills', true],
-        ['Subscriptions', true],
+        ['Utilities', true],
         ['Groceries', true],
         ['Eating out', false],
         ['Transport', false],

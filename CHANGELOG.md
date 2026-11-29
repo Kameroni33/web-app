@@ -19,6 +19,8 @@ User-visible changes, newest first. Every branch that changes what people see ad
 - Receipts open full screen with a close button.
 - Removing a receipt is a button on the photo's corner.
 - The currency next to an amount is a plain tap-to-change box.
+- The budget's Bills section is now "Bills & Subscriptions".
+- New spaces start with a Utilities category instead of Bills and Subscriptions.
 
 ## 2026.11.1 · 2026-11-28
 

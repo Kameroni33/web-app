@@ -233,7 +233,7 @@ onMounted(load)
 
       <section class="card stack">
         <div class="row head">
-          <h2>Bills</h2>
+          <h2>Bills &amp; Subscriptions</h2>
           <RouterLink :to="{ name: 'money-recurring-new', params: { direction: 'expense' } }">
             + Bill
           </RouterLink>

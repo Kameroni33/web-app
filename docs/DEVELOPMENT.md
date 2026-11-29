@@ -5,7 +5,7 @@ How to work on Kam Apps on the laptop: branches, running it, checking a change, 
 ## Branches
 
 - `main` is what production runs. Work on a feature branch off `main`, merge back with a fast-forward.
-- Agents work in a git worktree under `.claude/worktrees/`. A fresh worktree has no `backend/vendor` or `frontend/node_modules`: symlink them from the main checkout (`ln -s ../../../../backend/vendor backend/vendor`, same for `node_modules`) or run checks from the main checkout.
+- Agents work in a git worktree under `.claude/worktrees/`. A fresh worktree has no `backend/vendor` or `frontend/node_modules`. Run `composer install` in `backend/` (don't symlink `vendor`: Composer's autoloader would load the main checkout's classes instead of the worktree's). `frontend/node_modules` can be symlinked from the main checkout, or installed with `npm ci`.
 - Stage files by name; never `git commit -a`. Ask before pushing, merging to `main` or deploying.
 
 ## Run it locally

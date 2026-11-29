@@ -4,6 +4,7 @@ Settled choices, newest first, one line each with the reason. Add a line when a 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | Money categories say what money is for (Housing, Utilities, Groceries…); "bills" and "subscriptions" are kinds of recurring cost, not categories | A bill or subscription still belongs to a purpose, like rent to Housing |
 | 2026-11-29 | Agents are self-documenting: Boost's "only create docs when asked" rule is replaced (`backend/.ai/guidelines/foundation.blade.php`) | Docs must stay current without the user asking each time |
 | 2026-11-29 | `playwright-core` is a frontend dev dependency, driving the installed Chrome (`npm run screens`) | Screens get checked at phone size the same way every time, without downloading browsers |
 | 2026-11-29 | Agent conventions: short CLAUDE.md as an index, one fact in one place, changelog per user-visible change, decision log, architecture doc of shared pieces | Keep long-term work consistent without bloating every session's context |

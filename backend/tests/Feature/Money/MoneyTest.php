@@ -47,7 +47,9 @@ class MoneyTest extends TestCase
             ->assertJsonPath('data.0.name', 'Kam')
             ->assertJsonPath('data.0.is_owner', true)
             ->assertJsonPath('data.0.current', true);
-        $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.0.name', 'Housing');
+        $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.*.name', [
+            'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun', 'Savings',
+        ]);
         $this->getJson("/api/money/spaces/{$space}/budget")->assertJsonPath('data.period', 'monthly');
         $this->assertSame(1, MoneySpace::count());
     }
