@@ -129,15 +129,15 @@ export const useMoneyStore = defineStore('money', () => {
     budget.value = await api.saveBudget(id(), input)
   }
 
-  async function addCategory(name: string, rollover = false): Promise<api.Category> {
-    const category = await api.createCategory(id(), { name, rollover })
+  async function addCategory(name: string): Promise<api.Category> {
+    const category = await api.createCategory(id(), { name })
     categories.value.push(category)
     return category
   }
 
   async function updateCategory(
     categoryId: number,
-    input: Partial<Pick<api.Category, 'name' | 'rollover' | 'archived'>>,
+    input: Partial<Pick<api.Category, 'name' | 'archived'>>,
   ): Promise<void> {
     const saved = await api.updateCategory(id(), categoryId, input)
     categories.value = categories.value.map((c) => (c.id === saved.id ? saved : c))

@@ -16,17 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class MoneySpace extends Model
 {
     /**
-     * Categories a new space starts with: [name, rolls over].
+     * Categories a new space starts with.
      */
     public const DEFAULT_CATEGORIES = [
-        ['Housing', true],
-        ['Utilities', true],
-        ['Groceries', true],
-        ['Eating out', false],
-        ['Transport', false],
-        ['Shopping', false],
-        ['Fun', false],
-        ['Savings', true],
+        'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun',
     ];
 
     /**

@@ -16,7 +16,6 @@ export interface Space {
 export interface Category {
   id: number
   name: string
-  rollover: boolean
   archived: boolean
 }
 
@@ -114,12 +113,9 @@ export interface Suggestion {
 export interface CategoryRow {
   id: number | null
   name: string
-  rollover: boolean
   allocated: number
   set_aside: number
   budget: number
-  carried: number
-  available: number
   expenses: number
   bills_posted: number
   spent: number
@@ -143,6 +139,7 @@ export interface Summary {
     start: string
     end: string
     is_current: boolean
+    is_past: boolean
     days_left: number | null
   }
   currency: Currency
@@ -153,13 +150,23 @@ export interface Summary {
     paydays: { item_id: number; name: string; due_on: string; amount: number; received: boolean }[]
   }
   categories: CategoryRow[]
-  totals: { budgeted: number; unallocated: number; spent: number; upcoming: number; left: number }
+  totals: {
+    budgeted: number
+    unallocated: number
+    spent: number
+    upcoming: number
+    /** Budgeted minus spent and still to come: under (positive) or over budget. */
+    remaining: number
+    left: number
+  }
+  /** Recent finished periods, newest first; difference > 0 is under budget. */
+  history: { start: string; end: string; budgeted: number; spent: number; difference: number }[]
   coming_up: Scheduled[]
   incomplete_count: number
   recent: Expense[]
 }
 
-export type CardId = 'next' | 'period' | 'categories' | 'coming' | 'review' | 'recent'
+export type CardId = 'next' | 'period' | 'categories' | 'history' | 'coming' | 'review' | 'recent'
 
 export interface CardSetting {
   id: CardId
@@ -219,12 +226,12 @@ export const removeMember = (space: number, memberId: number) =>
   remove(`${base(space)}/members/${memberId}`)
 
 export const listCategories = (space: number) => get<Category[]>(`${base(space)}/categories`)
-export const createCategory = (space: number, input: { name: string; rollover?: boolean }) =>
+export const createCategory = (space: number, input: { name: string }) =>
   send<Category>('post', `${base(space)}/categories`, input)
 export const updateCategory = (
   space: number,
   id: number,
-  input: Partial<Pick<Category, 'name' | 'rollover' | 'archived'>>,
+  input: Partial<Pick<Category, 'name' | 'archived'>>,
 ) => send<Category>('patch', `${base(space)}/categories/${id}`, input)
 export const orderCategories = (space: number, ids: number[]) =>
   send<void>('put', `${base(space)}/categories/order`, { ids })

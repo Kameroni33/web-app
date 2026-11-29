@@ -17,16 +17,15 @@ use Illuminate\Support\Collection;
  *
  * Each recurring bill sets aside its evened-out share every period
  * (amount × times a year ÷ periods a year) and counts as spent in full on
- * its due date. In a category that rolls over, what's left carries into the
- * next period, so the rolled-over balance is the reserve that pays the bill.
+ * its due date. Every period starts fresh: nothing carries over.
  */
 class PeriodSummary
 {
     /** Bucket for bills that have no category. */
     private const NONE = 0;
 
-    /** Never look back further than this many periods for rollover. */
-    private const MAX_ROLLOVER_PERIODS = 400;
+    /** How many finished periods the history goes back. */
+    private const HISTORY_PERIODS = 6;
 
     private MoneySpace $space;
 
@@ -59,18 +58,17 @@ class PeriodSummary
         }
 
         $period = $this->budget->periodContaining($date);
-        $first = $this->firstRolloverPeriod($period);
-        $this->loadSpending($first->start, $period->end);
+        $current = $this->budget->periodContaining($this->today);
+        $from = min($period->start, $current->start->subYear());
+        $to = max($period->end, $current->end);
+        $this->loadSpending($from, $to);
 
-        $categories = $space->categories()->ordered()->get();
-        $carried = $this->carriedInto($period, $first, $categories);
         $stats = $this->stats($period);
-
-        $rows = $categories
-            ->map(fn (MoneyCategory $category) => $this->row($category->id, $category->name, $category->rollover, $category->archived_at !== null, $stats, $carried[$category->id] ?? 0))
-            ->push($this->row(null, 'No category', false, false, $stats, 0))
+        $rows = $space->categories()->ordered()->get()
+            ->map(fn (MoneyCategory $category) => $this->row($category->id, $category->name, $category->archived_at !== null, $stats))
+            ->push($this->row(null, 'No category', false, $stats))
             ->filter(fn (array $row) => ! $row['archived'] && $row['id'] !== null
-                || array_sum([$row['budget'], $row['spent'], $row['upcoming'], $row['carried']]) !== 0)
+                || array_sum([$row['budget'], $row['spent'], $row['upcoming']]) !== 0)
             ->values();
 
         $income = $this->income($period);
@@ -81,6 +79,7 @@ class PeriodSummary
             'period' => [
                 ...$period->toArray(),
                 'is_current' => $period->contains($this->today),
+                'is_past' => $period->end->lt($this->today),
                 'days_left' => $period->contains($this->today) ? (int) $this->today->diffInDays($period->end) + 1 : null,
             ],
             'currency' => $space->home_currency,
@@ -91,9 +90,11 @@ class PeriodSummary
                 'unallocated' => $unallocated,
                 'spent' => $rows->sum('spent'),
                 'upcoming' => $rows->sum('upcoming'),
+                'remaining' => $rows->sum('remaining'),
                 'left' => $rows->sum('remaining') + $unallocated,
             ],
             'coming_up' => $this->comingUp(45, 10),
+            'history' => $this->history(),
         ];
     }
 
@@ -128,7 +129,7 @@ class PeriodSummary
      * @param  array<int, array<string, int>>  $stats
      * @return array<string, mixed>
      */
-    private function row(?int $id, string $name, bool $rollover, bool $archived, array $stats, int $carried): array
+    private function row(?int $id, string $name, bool $archived, array $stats): array
     {
         $s = $stats[$id ?? self::NONE] ?? [];
         $allocated = $s['allocated'] ?? 0;
@@ -140,18 +141,15 @@ class PeriodSummary
         return [
             'id' => $id,
             'name' => $name,
-            'rollover' => $rollover,
             'archived' => $archived,
             'allocated' => $allocated,
             'set_aside' => $setAside,
             'budget' => $budget,
-            'carried' => $carried,
-            'available' => $budget + $carried,
             'expenses' => $s['expenses'] ?? 0,
             'bills_posted' => $s['bills_posted'] ?? 0,
             'spent' => $spent,
             'upcoming' => $upcoming,
-            'remaining' => $budget + $carried - $spent - $upcoming,
+            'remaining' => $budget - $spent - $upcoming,
         ];
     }
 
@@ -228,78 +226,43 @@ class PeriodSummary
     }
 
     /**
-     * What each rolling-over category carries into $period from every
-     * period since the budget started.
+     * The last few finished periods (since the budget started), newest
+     * first: what was budgeted, what was spent, and the difference
+     * (positive = under budget).
      *
-     * @param  Collection<int, MoneyCategory>  $categories
-     * @return array<int, int>
+     * @return list<array{start: string, end: string, budgeted: int, spent: int, difference: int}>
      */
-    private function carriedInto(Period $period, Period $first, Collection $categories): array
+    private function history(): array
     {
-        $rolling = $categories->where('rollover', true)->pluck('id')->all();
-        if ($rolling === []) {
-            return [];
-        }
-        $carried = $this->startingReserves($first, $rolling);
-
-        for ($p = $first; $p->start->lt($period->start); $p = $p->next()) {
-            $stats = $this->stats($p);
-            foreach ($rolling as $id) {
-                $s = $stats[$id] ?? [];
-                $carried[$id] += ($s['allocated'] ?? 0) + ($s['set_aside'] ?? 0)
-                    - ($s['expenses'] ?? 0) - ($s['bills_posted'] ?? 0) - ($s['bills_upcoming'] ?? 0);
+        $list = [];
+        $first = $this->firstHistoryPeriod();
+        $period = $this->budget->periodContaining($this->today)->previous();
+        for ($i = 0; $i < self::HISTORY_PERIODS && $period->start->gte($first->start); $i++) {
+            $budgeted = 0;
+            $spent = 0;
+            foreach ($this->stats($period) as $s) {
+                $budgeted += ($s['allocated'] ?? 0) + ($s['set_aside'] ?? 0);
+                $spent += ($s['expenses'] ?? 0) + ($s['bills_posted'] ?? 0) + ($s['bills_upcoming'] ?? 0);
             }
+            $list[] = [
+                'start' => $period->start->toDateString(),
+                'end' => $period->end->toDateString(),
+                'budgeted' => $budgeted,
+                'spent' => $spent,
+                'difference' => $budgeted - $spent,
+            ];
+            $period = $period->previous();
         }
 
-        return $carried;
+        return $list;
     }
 
     /**
-     * What each rolling-over category already has put aside when the budget
-     * starts. The app assumes money has been set aside for each bill since
-     * its last due date, so a bill due soon after starting isn't a shortfall:
-     * rent due 11 days into a 30-day cycle starts with about 2/3 of it saved.
-     *
-     * @param  list<int>  $rolling
-     * @return array<int, int>
+     * History starts with the period the budget was created in.
      */
-    private function startingReserves(Period $first, array $rolling): array
+    private function firstHistoryPeriod(): Period
     {
-        $reserves = array_fill_keys($rolling, 0);
-        foreach ($this->items as $item) {
-            if ($item->direction !== RecurringDirection::Expense
-                || ! in_array($item->category_id, $rolling, true)
-                || ($item->starts_on !== null && $item->starts_on->gt($first->start))) {
-                continue;
-            }
-            $next = $item->datesBetween($first->start, $first->start->addYears(2))[0] ?? null;
-            if ($next === null) {
-                continue;
-            }
-            $cycleDays = 365.25 / $item->scheduleObject()->frequency->perYear();
-            $saved = max(0.0, min(1.0, 1 - $first->start->diffInDays($next) / $cycleDays));
-            $reserves[$item->category_id] += (int) round($this->homeAmounts[$item->id] * $saved);
-        }
-
-        return $reserves;
-    }
-
-    /**
-     * Rollover starts with the period the budget was created in.
-     */
-    private function firstRolloverPeriod(Period $period): Period
-    {
-        $first = $this->budget->periodContaining(CarbonImmutable::instance($this->budget->created_at));
-        if ($first->start->gt($period->start)) {
-            return $period;
-        }
-
-        $earliest = $period;
-        for ($i = 0; $i < self::MAX_ROLLOVER_PERIODS && $earliest->start->gt($first->start); $i++) {
-            $earliest = $earliest->previous();
-        }
-
-        return $earliest;
+        return $this->budget->periodContaining(CarbonImmutable::instance($this->budget->created_at));
     }
 
     /**

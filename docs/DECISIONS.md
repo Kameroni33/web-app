@@ -4,6 +4,7 @@ Settled choices, newest first, one line each with the reason. Add a line when a 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | Money: carry-over removed for now (replaces the per-category carry-over and starting-reserve decisions below); finished periods show how far under or over budget they ended. Savings is no longer a default category | Carry-over raised too many questions and edge cases; under/over shows the same information simply |
 | 2026-11-29 | Money categories say what money is for (Housing, Utilities, Groceries…); "bills" and "subscriptions" are kinds of recurring cost, not categories | A bill or subscription still belongs to a purpose, like rent to Housing |
 | 2026-11-29 | Agents are self-documenting: Boost's "only create docs when asked" rule is replaced (`backend/.ai/guidelines/foundation.blade.php`) | Docs must stay current without the user asking each time |
 | 2026-11-29 | `playwright-core` is a frontend dev dependency, driving the installed Chrome (`npm run screens`) | Screens get checked at phone size the same way every time, without downloading browsers |
@@ -12,9 +13,9 @@ Settled choices, newest first, one line each with the reason. Add a line when a 
 | 2026-11-29 | "Monthly" means a calendar month (12 a year); "Every 4 weeks" is a separate option (13 a year), for bills, income and budget periods | They set aside different amounts; pay every 4 weeks isn't monthly |
 | 2026-11-29 | Bills keep a hand-picked order, or sort A–Z, by date or by category; the choice is saved per member | Different people scan bills differently |
 | 2026-11-29 | Pages can't be pinched smaller than the screen (`minimum-scale=1`); zooming in still works | A too-wide page let iPhone zoom out; zooming in stays for accessibility |
-| 2026-11-28 | Money: a new budget assumes each bill has been saved for since its last due date | Otherwise a bill due right after starting shows as a shortfall; only affects the first period |
+| 2026-11-28 | ~~Money: a new budget assumes each bill has been saved for since its last due date~~ (removed 2026-11-29 with carry-over) | Otherwise a bill due right after starting shows as a shortfall; only affects the first period |
 | 2026-11-28 | Money: bills count as spent automatically on their due date; estimated bills can be given the real amount per date | No double counting, and no logging the same bills every month |
-| 2026-11-28 | Money: unspent money carries over or resets per category | Groceries should carry over; fun money shouldn't |
+| 2026-11-28 | ~~Money: unspent money carries over or resets per category~~ (removed 2026-11-29) | Groceries should carry over; fun money shouldn't |
 | 2026-11-28 | Money: bills set aside an even share every period (amount × times a year ÷ periods a year) | A monthly bill in a 2-week budget must not leave one period empty and the next double |
 | 2026-11-28 | Money: CAD and USD with Bank of Canada daily rates, fetched automatically; expenses keep the day's converted amount | No typing rates; history never changes when rates do |
 | 2026-11-28 | Money: tax is left out for now | Only ever informational; not worth the fields yet |

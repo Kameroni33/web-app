@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * A budget line. Archived rather than deleted, so old expenses keep it.
  */
-#[Fillable(['name', 'rollover', 'position', 'archived_at'])]
+#[Fillable(['name', 'position', 'archived_at'])]
 class MoneyCategory extends Model
 {
     /**
@@ -19,7 +19,6 @@ class MoneyCategory extends Model
     protected function casts(): array
     {
         return [
-            'rollover' => 'boolean',
             'archived_at' => 'datetime',
         ];
     }

@@ -9,7 +9,7 @@ Settled choices and why are in [DECISIONS.md](../DECISIONS.md). Status and what'
 | Thing | What it is |
 | --- | --- |
 | Space | Where all money data lives. Each profile gets one automatically; the owner can share it with people they already know (same account or a shared family). Every member can view and edit everything |
-| Category | What the money is for (Housing, Utilities, Groceries…). Unique to a space; archived rather than deleted; rolls over or resets each period |
+| Category | What the money is for (Housing, Utilities, Groceries…). Unique to a space; archived rather than deleted |
 | Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; archived rather than deleted |
 | Recurring item | Income, or a bill or subscription: name, amount, currency, category, schedule, optional start and end dates |
 | Budget | The period length (weekly, every 2 weeks, every 4 weeks, twice a month, monthly), the date or day periods line up with, and an amount allocated to each category |
@@ -31,9 +31,9 @@ The budget spreads each recurring item evenly across periods, so a monthly bill 
 
 `per-period amount = amount × times per year ÷ periods per year`
 
-Rent of $1,500 a month in a two-week budget sets aside $1,500 × 12 ÷ 26 = $692.31 every period. A category's budget for a period is that set-aside plus whatever is allocated to it by hand. On the due date the full bill counts as spent. In a category that rolls over, the leftover set-aside carries forward, so the rolled-over balance *is* the reserve that pays the bill.
+Rent of $1,500 a month in a two-week budget sets aside $1,500 × 12 ÷ 26 = $692.31 every period. A category's budget for a period is that set-aside plus whatever is allocated to it by hand. On the due date the full bill counts as spent.
 
-When the budget starts, each bill's category is assumed to have already set aside the share of the bill since its last due date, so rent due a week after starting isn't shown as a shortfall.
+Every period starts fresh; nothing carries over (carry-over is planned for later, see [ROADMAP.md](../ROADMAP.md)). So a period with a monthly bill due ends over budget and the periods between end under, and finished periods show by how much.
 
 Income works the same way: the budget plans against evened-out income, and Insights also shows the paydays that actually land in the period. Income not allocated to any category shows as **Unallocated**.
 
@@ -60,8 +60,9 @@ The Money home is a column of cards. Each member chooses which cards are shown a
 First cards:
 
 - **Next up:** the next bill or payday.
-- **This period:** income, spent, still to come, and what's left, as a stacked bar.
-- **Categories:** each category's spending against its budget, including rollover.
+- **This period:** income, spent, still to come, and what's left, as a stacked bar. Stepping back to a finished period shows how far under or over budget it ended.
+- **Categories:** each category's spending against its budget.
+- **Past periods:** the last six finished periods, each under or over budget.
 - **Coming up:** bills and paydays in the rest of the period.
 - **Look at later:** how many expenses are incomplete.
 - **Recent:** the last few expenses.
@@ -73,7 +74,7 @@ The server returns one summary of a period (any period, so Insights can step bac
 ```
 money_spaces            id, name, owner_profile_id, home_currency
 money_space_members     space_id, profile_id, settings (json: insight cards, bills_sort), last_opened_at
-money_categories        space_id, name, rollover, position, archived_at
+money_categories        space_id, name, position, archived_at   (rollover: unused until carry-over returns)
 money_accounts          space_id, name, archived_at
 money_recurring_items   space_id, direction (income|expense), name, amount, currency,
                         category_id, account_id, is_estimate, schedule (json), starts_on, ends_on,

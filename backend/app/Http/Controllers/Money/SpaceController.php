@@ -22,7 +22,7 @@ class SpaceController extends Controller
     /**
      * Insight cards shown by default, in order.
      */
-    public const DEFAULT_CARDS = ['next', 'period', 'categories', 'coming', 'review', 'recent'];
+    public const DEFAULT_CARDS = ['next', 'period', 'categories', 'history', 'coming', 'review', 'recent'];
 
     /**
      * Ways the bill list can be sorted: hand-picked, A-Z, next due date, category.

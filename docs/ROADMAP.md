@@ -14,6 +14,7 @@ Where each app stands and what's next. Keep it short: update the status when som
 ## Next
 
 **Money**
+- Carry-over: unspent (or overspent) money moving into the next period, per category. Open questions first: what carries for bills vs everyday spending, where it starts, what happens when amounts change.
 - Reminders and notifications: bill due, category spent (web push or email, from the scheduler).
 - Budget and bill amounts that change from a date, so edits don't rewrite past periods.
 - Receipt OCR to fill in "look at later" expenses.

@@ -319,10 +319,7 @@ onMounted(load)
           <span>Category</span><span>Bills</span><span>Extra</span>
         </div>
         <div v-for="c in money$.activeCategories" :key="c.id" class="alloc-row">
-          <label :for="`alloc-${c.id}`">
-            {{ c.name }}
-            <span v-if="c.rollover" class="muted small" title="Carries over">↻</span>
-          </label>
+          <label :for="`alloc-${c.id}`">{{ c.name }}</label>
           <span class="muted">{{
             setAside.get(c.id) ? money(setAside.get(c.id)!, money$.currency, true) : '—'
           }}</span>

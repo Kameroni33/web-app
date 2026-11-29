@@ -26,7 +26,6 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:50'],
-            'rollover' => ['sometimes', 'boolean'],
         ]);
 
         $category = $space->categories()->create([
@@ -41,7 +40,6 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:50'],
-            'rollover' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
         ]);
 
@@ -71,14 +69,13 @@ class CategoryController extends Controller
     }
 
     /**
-     * @return array{id: int, name: string, rollover: bool, archived: bool}
+     * @return array{id: int, name: string, archived: bool}
      */
     private function present(MoneyCategory $category): array
     {
         return [
             'id' => $category->id,
             'name' => $category->name,
-            'rollover' => $category->rollover,
             'archived' => $category->archived_at !== null,
         ];
     }

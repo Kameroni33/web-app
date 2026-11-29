@@ -5,6 +5,7 @@ import { getSummary, type CardId, type Summary } from '../api'
 import AddButton from '../components/AddButton.vue'
 import CategoriesCard from '../components/cards/CategoriesCard.vue'
 import ComingUpCard from '../components/cards/ComingUpCard.vue'
+import HistoryCard from '../components/cards/HistoryCard.vue'
 import NextCard from '../components/cards/NextCard.vue'
 import PeriodCard from '../components/cards/PeriodCard.vue'
 import RecentCard from '../components/cards/RecentCard.vue'
@@ -24,6 +25,7 @@ const CARDS: Record<CardId, Component> = {
   next: NextCard,
   period: PeriodCard,
   categories: CategoriesCard,
+  history: HistoryCard,
   coming: ComingUpCard,
   review: ReviewCard,
   recent: RecentCard,

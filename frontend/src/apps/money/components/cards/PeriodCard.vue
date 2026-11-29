@@ -21,8 +21,16 @@ const c = computed(() => props.summary.currency)
     </div>
 
     <div class="big">
-      <span class="muted">Left</span>
-      <strong :class="{ negative: s.totals.left < 0 }">{{ money(s.totals.left, c) }}</strong>
+      <template v-if="s.period.is_past">
+        <span class="muted">{{ s.totals.remaining < 0 ? 'Over budget' : 'Under budget' }}</span>
+        <strong :class="{ negative: s.totals.remaining < 0 }">
+          {{ money(Math.abs(s.totals.remaining), c) }}
+        </strong>
+      </template>
+      <template v-else>
+        <span class="muted">Left</span>
+        <strong :class="{ negative: s.totals.left < 0 }">{{ money(s.totals.left, c) }}</strong>
+      </template>
     </div>
 
     <StackedBar

@@ -8,7 +8,7 @@ import StackedBar from '../StackedBar.vue'
 const props = defineProps<{ summary: Summary }>()
 
 const rows = computed(() =>
-  props.summary.categories.filter((r) => r.available !== 0 || r.spent !== 0 || r.upcoming !== 0),
+  props.summary.categories.filter((r) => r.budget !== 0 || r.spent !== 0 || r.upcoming !== 0),
 )
 const c = computed(() => props.summary.currency)
 </script>
@@ -36,19 +36,16 @@ const c = computed(() => props.summary.currency)
           </span>
         </RouterLink>
         <StackedBar
-          :total="Math.max(row.available, 0)"
+          :total="Math.max(row.budget, 0)"
           :segments="[
             { value: row.spent, tone: 'spent' },
             { value: row.upcoming, tone: 'upcoming' },
           ]"
-          :label="`${row.name}: ${money(row.spent, c)} spent of ${money(row.available, c)}`"
+          :label="`${row.name}: ${money(row.spent, c)} spent of ${money(row.budget, c)}`"
         />
         <p class="detail muted">
-          {{ money(row.spent, c, true) }} of {{ money(row.available, c, true) }}
+          {{ money(row.spent, c, true) }} of {{ money(row.budget, c, true) }}
           <template v-if="row.upcoming"> · {{ money(row.upcoming, c, true) }} due</template>
-          <template v-if="row.carried">
-            · {{ row.carried > 0 ? '+' : '' }}{{ money(row.carried, c, true) }} carried
-          </template>
         </p>
       </li>
     </ul>

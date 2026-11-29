@@ -48,7 +48,7 @@ class MoneyTest extends TestCase
             ->assertJsonPath('data.0.is_owner', true)
             ->assertJsonPath('data.0.current', true);
         $this->getJson("/api/money/spaces/{$space}/categories")->assertJsonPath('data.*.name', [
-            'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun', 'Savings',
+            'Housing', 'Utilities', 'Groceries', 'Eating out', 'Transport', 'Shopping', 'Fun',
         ]);
         $this->getJson("/api/money/spaces/{$space}/budget")->assertJsonPath('data.period', 'monthly');
         $this->assertSame(1, MoneySpace::count());
@@ -219,8 +219,9 @@ class MoneyTest extends TestCase
             ->assertJsonPath('data.coming_up.0.name', 'Rent')
             ->assertJsonPath('data.coming_up.0.due_on', '2026-12-01');
         $rows = collect($now->json('data.categories'))->keyBy('name');
-        // Rent is due 11 days into a 30.44-day cycle, so 63.86% of it is assumed saved already.
-        $this->assertSame([95791, 69231, 0, 150000, 15022], [$rows['Housing']['carried'], $rows['Housing']['set_aside'], $rows['Housing']['spent'], $rows['Housing']['upcoming'], $rows['Housing']['remaining']]);
+        // Nothing carries over: the rent period is over by the difference.
+        $this->assertSame([69231, 0, 150000, -80769], [$rows['Housing']['set_aside'], $rows['Housing']['spent'], $rows['Housing']['upcoming'], $rows['Housing']['remaining']]);
+        $this->assertArrayNotHasKey('carried', $rows['Housing']);
         $this->assertSame([30000, 4550, 25450], [$rows['Groceries']['budget'], $rows['Groceries']['spent'], $rows['Groceries']['remaining']]);
 
         // Next period: no rent due, the set-aside keeps refilling, groceries roll over.
@@ -231,8 +232,18 @@ class MoneyTest extends TestCase
         $fourWeekly = collect($this->getJson("/api/money/spaces/{$space}/summary")->json('data.categories'))->keyBy('name');
         $this->assertSame(138462, $fourWeekly['Housing']['set_aside']);
         $this->putJson("/api/money/spaces/{$space}/budget", ['period' => 'biweekly'])->assertOk();
-        $this->assertSame([15022, 69231, 0, 84253], [$next['Housing']['carried'], $next['Housing']['budget'], $next['Housing']['upcoming'], $next['Housing']['remaining']]);
-        $this->assertSame(25450, $next['Groceries']['carried']);
+        // The next period starts fresh.
+        $this->assertSame([69231, 0, 69231], [$next['Housing']['budget'], $next['Housing']['upcoming'], $next['Housing']['remaining']]);
+        $this->assertSame(30000, $next['Groceries']['remaining']);
+
+        // Once the period is over, it shows how far under or over budget it ended.
+        $this->travelTo('2026-12-10 12:00:00');
+        $later = $this->getJson("/api/money/spaces/{$space}/summary")->assertJsonPath('data.period.is_past', false);
+        $later->assertJsonCount(1, 'data.history')
+            ->assertJsonPath('data.history.0', ['start' => '2026-11-20', 'end' => '2026-12-03', 'budgeted' => 99231, 'spent' => 154550, 'difference' => -55319]);
+        $this->getJson("/api/money/spaces/{$space}/summary?date=2026-11-25")
+            ->assertJsonPath('data.period.is_past', true)
+            ->assertJsonPath('data.totals.remaining', -55319);
     }
 
     public function test_entering_the_real_amount_of_an_estimated_bill_and_skipping_a_date(): void
@@ -272,7 +283,7 @@ class MoneyTest extends TestCase
         $this->getJson("/api/money/spaces/{$space}/settings")->assertJsonPath('data.bills_sort', 'custom');
         $this->putJson("/api/money/spaces/{$space}/settings", ['bills_sort' => 'date'])
             ->assertJsonPath('data.bills_sort', 'date')
-            ->assertJsonCount(6, 'data.cards');
+            ->assertJsonCount(7, 'data.cards');
         $this->putJson("/api/money/spaces/{$space}/settings", ['bills_sort' => 'price'])->assertJsonValidationErrors('bills_sort');
     }
 
@@ -284,6 +295,6 @@ class MoneyTest extends TestCase
         $this->putJson("/api/money/spaces/{$space}/settings", ['cards' => [['id' => 'recent', 'visible' => true], ['id' => 'next', 'visible' => false]]])
             ->assertJsonPath('data.cards.0.id', 'recent')
             ->assertJsonPath('data.cards.1', ['id' => 'next', 'visible' => false])
-            ->assertJsonCount(6, 'data.cards');
+            ->assertJsonCount(7, 'data.cards');
     }
 }

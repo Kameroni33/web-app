@@ -20,7 +20,9 @@ User-visible changes, newest first. Every branch that changes what people see ad
 - Removing a receipt is a button on the photo's corner.
 - The currency next to an amount is a plain tap-to-change box.
 - The budget's Bills section is now "Bills & Subscriptions".
-- New spaces start with a Utilities category instead of Bills and Subscriptions.
+- New spaces start with a Utilities category instead of Bills and Subscriptions, and without Savings.
+- Carry-over is gone for now: every period starts fresh.
+- Finished periods show how far under or over budget they ended, and a new Past Periods card lists the last six.
 
 ## 2026.11.1 · 2026-11-28
 

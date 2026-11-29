@@ -33,6 +33,7 @@ const CARD_NAMES: Record<CardId, string> = {
   next: 'Next Bill and Payday',
   period: 'This Period',
   categories: 'Categories',
+  history: 'Past Periods',
   coming: 'Coming Up',
   review: 'Look at Later',
   recent: 'Recent Expenses',
@@ -189,10 +190,7 @@ onMounted(() =>
       </section>
 
       <section class="card stack">
-        <div class="row head">
-          <h2>Categories</h2>
-          <span class="muted small">↻ Carry over</span>
-        </div>
+        <h2>Categories</h2>
         <ul class="list">
           <li
             v-for="(c, index) in categories"
@@ -208,16 +206,6 @@ onMounted(() =>
               class="grow name-input"
               @change="renameCategory(c.id, $event)"
             />
-            <button
-              type="button"
-              class="pill"
-              :class="{ on: c.rollover }"
-              :aria-pressed="c.rollover"
-              title="Carry over unspent money"
-              @click="run(() => money$.updateCategory(c.id, { rollover: !c.rollover }))"
-            >
-              ↻
-            </button>
             <button
               type="button"
               class="link"
@@ -389,20 +377,6 @@ h2 {
 
 .name-input {
   padding: 0.4rem 0.6rem;
-}
-
-.pill {
-  padding: 0.25rem 0.6rem;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-
-.pill.on {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
 }
 
 .add {

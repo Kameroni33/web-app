@@ -53,8 +53,8 @@ class MoneySpaces
 
             $space->members()->create(['profile_id' => $profile->id]);
 
-            foreach (MoneySpace::DEFAULT_CATEGORIES as $position => [$name, $rollover]) {
-                $space->categories()->create(['name' => $name, 'rollover' => $rollover, 'position' => $position]);
+            foreach (MoneySpace::DEFAULT_CATEGORIES as $position => $name) {
+                $space->categories()->create(['name' => $name, 'position' => $position]);
             }
 
             $space->budget()->create([
