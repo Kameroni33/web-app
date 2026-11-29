@@ -12,14 +12,14 @@ Settled choices and why are in [DECISIONS.md](../DECISIONS.md). Status and what'
 | Category | A budget line (Rent, Groceries, Subscriptions…). Unique to a space; archived rather than deleted; rolls over or resets each period |
 | Account | Optional label for where money came from (Chequing, Mastercard, Cash). Unique to a space; archived rather than deleted |
 | Recurring item | Income or a bill: name, amount, currency, category, schedule, optional start and end dates |
-| Budget | The period length (weekly, every 2 weeks, twice a month, monthly), the date periods line up with, and an amount allocated to each category |
+| Budget | The period length (weekly, every 2 weeks, every 4 weeks, twice a month, monthly), the date or day periods line up with, and an amount allocated to each category |
 | Expense | Description, amount, currency, date, optional account, one or more category splits, optional receipt photo |
 
 ## Schedules
 
 One schedule engine produces every pay date and due date, for the budget, Insights and (later) reminders.
 
-- Frequencies: weekly, every 2 weeks, twice a month (two days of the month, e.g. 1st and 15th), monthly, quarterly, every 6 months, yearly.
+- Frequencies: weekly, every 2 weeks, every 4 weeks (13 a year), twice a month (two days of the month, e.g. 1st and 15th), monthly (a calendar month, 12 a year), quarterly, every 6 months, yearly.
 - Monthly and longer: on a day of the month (clamped, so "the 31st" is the last day in shorter months), on the last day, or on the nth weekday (e.g. 2nd Tuesday).
 - Weekly and every 2 weeks: from a first date, which sets the weekday.
 - The schedule can be left unknown. The item still counts toward the budget; it just has no due dates.
@@ -72,11 +72,12 @@ The server returns one summary of a period (any period, so Insights can step bac
 
 ```
 money_spaces            id, name, owner_profile_id, home_currency
-money_space_members     space_id, profile_id, settings (json: insight cards), last_opened_at
+money_space_members     space_id, profile_id, settings (json: insight cards, bills_sort), last_opened_at
 money_categories        space_id, name, rollover, position, archived_at
 money_accounts          space_id, name, archived_at
 money_recurring_items   space_id, direction (income|expense), name, amount, currency,
-                        category_id, account_id, is_estimate, schedule (json), starts_on, ends_on
+                        category_id, account_id, is_estimate, schedule (json), starts_on, ends_on,
+                        position (hand-picked order)
 money_occurrences       recurring_item_id, due_on, amount, skipped   (only dates that were changed)
 money_budgets           space_id, period, anchor_on   (one per space for now)
 money_allocations       budget_id, category_id, amount

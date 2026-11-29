@@ -203,6 +203,16 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
+/* A dropdown without the arrows, for short obvious choices like a currency. */
+select.plain {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-align-last: center;
+}
+
 select {
   padding: 0 0.8rem;
   font: inherit;

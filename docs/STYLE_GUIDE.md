@@ -27,4 +27,4 @@ The UI explains itself; text doesn't explain the UI.
 ## Navigation
 
 - Tabs inside an app replace the history entry instead of adding one.
-- Back links and "after saving" go back to the page the user came from (`frontend/src/router/navigation.ts`), so the back gesture never walks through pages twice.
+- Back links and "after saving" go back to the page the user came from (`MoneyBackLink`, `useAppNavigation().backOr`), so the back gesture never walks through pages twice.

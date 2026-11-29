@@ -4,6 +4,22 @@ User-visible changes, newest first. Every branch that changes what people see ad
 
 ## Unreleased
 
+### All apps
+- Titles are title case.
+- Text boxes, dates and dropdowns line up side by side, and iPhone date fields no longer stretch the page.
+- Pages can't be pinched smaller than the screen.
+
+### Money
+- "Every 4 weeks" is its own option next to "Monthly", for bills, income and the budget period.
+- Bills can be dragged into your own order, or sorted A–Z, by date or by category.
+- Accounts are listed A–Z.
+- Back links and saving return to the page you came from.
+- A monthly budget picks its start day from a list.
+- Much less explanation text.
+- Receipts open full screen with a close button.
+- Removing a receipt is a button on the photo's corner.
+- The currency next to an amount is a plain tap-to-change box.
+
 ## 2026.11.1 · 2026-11-28
 
 ### Money (new app)

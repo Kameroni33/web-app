@@ -185,7 +185,7 @@ onMounted(async () => {
             placeholder="0.00"
             required
           />
-          <select v-model="currency" aria-label="Currency">
+          <select v-model="currency" aria-label="Currency" class="plain">
             <option v-for="c in CURRENCIES" :key="c" :value="c">{{ c }}</option>
           </select>
         </div>

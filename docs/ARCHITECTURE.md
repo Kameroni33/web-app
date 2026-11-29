@@ -63,9 +63,11 @@ Frontend:
 | Piece | Use it for |
 | --- | --- |
 | `api/http.ts`: `http`, `ensureCsrfCookie()`, `errorMessage()` | Every API call; call `ensureCsrfCookie()` before writes; show `errorMessage(e)` on failure |
-| `composables/useAppNavigation` | `startAt` (clear history: home, profile switch), `back(to)` (parent page) |
+| `composables/useAppNavigation` | `startAt` (clear history: home, profile switch), `back(to)` (parent page), `backOr(fallback)` (wherever you came from) |
 | `components/BackLink.vue` | "‹ Parent" link that pops history when the parent is the previous page |
 | `components/ProfileAvatar.vue` | A profile's photo or initial |
+| `components/PhotoViewer.vue` | A photo full screen with a close button (pair it with a `?photo=1` history entry so back closes it) |
+| `select.plain` (in `main.css`) | A dropdown without arrows, for short obvious choices like a currency |
 | `components/HomeLink.vue` | Back to the app picker, clearing history |
 | `utils/shrinkPhoto.ts` | Shrink a photo on the device before uploading |
 | `stores/auth.ts` | The signed-in account and active profile; watch `auth.profile?.id` to clear per-profile state |
@@ -86,6 +88,7 @@ Backend:
 
 Duplication that crept in; tidy it up the next time you touch the area:
 
+- `apps/money/components/MoneyBackLink.vue` does what a general "back to wherever you came from" `BackLink` should: move it to `components/` for every app.
 - Pill-button rows are restyled in several Money views (expense filter tabs, bill sorts, category chips) and in `CategoryFilter`: make one shared component.
 - `apps/money/format.ts` has its own `shrinkImage`; use `utils/shrinkPhoto.ts` with a size option instead.
 - `GiftAccess` now serves Money too: rename it (e.g. `Profiles\KnownProfiles`) when next changed.

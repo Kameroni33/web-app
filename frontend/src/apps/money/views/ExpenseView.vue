@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import PhotoViewer from '@/components/PhotoViewer.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
 import {
@@ -118,6 +120,26 @@ function dropReceipt(): void {
   removeReceipt.value = hasReceipt.value
 }
 
+/**
+ * The receipt opens full screen as its own history entry (?photo=1), so the
+ * back gesture closes it without leaving the form.
+ */
+const route = useRoute()
+const router = useRouter()
+const viewing = computed(() => route.query.photo === '1' && shownReceipt.value !== null)
+
+function openReceipt(): void {
+  void router.push({ query: { ...route.query, photo: '1' } })
+}
+
+function closeReceipt(): void {
+  const query = { ...route.query }
+  delete query.photo
+  const back = (window.history.state as { back?: string } | null)?.back
+  if (back === router.resolve({ query }).fullPath) router.back()
+  else void router.replace({ query })
+}
+
 const shownReceipt = computed(() => {
   if (receiptPreview.value) return receiptPreview.value
   if (hasReceipt.value && !removeReceipt.value && existing.value)
@@ -231,7 +253,7 @@ onBeforeUnmount(() => {
           :autofocus="!id"
         />
         <label for="expense-currency" class="visually-hidden">Currency</label>
-        <select id="expense-currency" v-model="currency">
+        <select id="expense-currency" v-model="currency" class="plain">
           <option v-for="c in CURRENCIES" :key="c" :value="c">{{ c }}</option>
         </select>
       </div>
@@ -335,10 +357,24 @@ onBeforeUnmount(() => {
       <div class="field">
         <span class="field-label">Receipt</span>
         <div v-if="shownReceipt" class="receipt">
-          <a :href="shownReceipt" target="_blank" rel="noopener">
+          <button type="button" class="photo" aria-label="View receipt" @click="openReceipt">
             <img :src="shownReceipt" alt="Receipt" />
-          </a>
-          <button type="button" class="link remove" @click="dropReceipt">Remove</button>
+          </button>
+          <button type="button" class="remove" aria-label="Remove receipt" @click="dropReceipt">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
+          </button>
         </div>
         <label v-else class="receipt-add">
           <input
@@ -371,6 +407,12 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </form>
+    <PhotoViewer
+      v-if="viewing && shownReceipt"
+      :src="shownReceipt"
+      alt="Receipt"
+      @close="closeReceipt"
+    />
   </main>
 </template>
 
@@ -378,6 +420,10 @@ onBeforeUnmount(() => {
 .amount-row {
   display: flex;
   gap: 0.5rem;
+}
+
+.amount-row select {
+  height: auto;
 }
 
 .amount {
@@ -461,18 +507,38 @@ legend,
 }
 
 .receipt {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
+  position: relative;
+  align-self: flex-start;
 }
 
-.receipt img {
+.photo {
+  display: block;
+  padding: 0;
+  background: none;
+  border-radius: 8px;
+}
+
+.photo img {
   display: block;
   max-width: 10rem;
   max-height: 12rem;
   border: 1px solid var(--border);
   border-radius: 8px;
   object-fit: cover;
+}
+
+.remove {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: #ffffff;
+  background: rgb(0 0 0 / 0.6);
+  border-radius: 50%;
 }
 
 .receipt-add {
@@ -485,7 +551,6 @@ legend,
   cursor: pointer;
 }
 
-.remove,
 .danger-link {
   color: var(--danger);
 }
