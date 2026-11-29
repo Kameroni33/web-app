@@ -53,7 +53,7 @@ The profile chosen on a device lives in the session: inject `App\Auth\ActiveProf
 - **Lookups by id inside a parent** use scoped route bindings (`->scopeBindings()`), plus a membership middleware for the parent (`money.member`).
 - **Migrations** only add things, and must run safely against existing data.
 - **Validation** lives in form requests (or `$request->validate` for one or two fields); resources decide what each viewer may see.
-- **Navigation** feels like an app: tabs replace history; back links and "after saving" return to where you came from. See `frontend/src/router/navigation.ts`.
+- **Navigation** feels like an app: tabs replace history; back links and "after saving" return to where you came from; new pages open at the top and Back restores the scroll position. See `frontend/src/router/navigation.ts`.
 - **Wording and layout** follow [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 ## Shared pieces to reuse
@@ -66,6 +66,7 @@ Frontend:
 | `composables/useAppNavigation` | `startAt` (clear history: home, profile switch), `back(to)` (parent page), `backOr(fallback)` (wherever you came from) |
 | `components/BackLink.vue` | "‹ Parent" link that pops history when the parent is the previous page |
 | `components/ProfileAvatar.vue` | A profile's photo or initial |
+| `components/DeleteButton.vue` | Full-width delete button that asks once ("Delete for good") |
 | `components/DragHandle.vue` | The grip for dragging rows into order with `VueDraggable` (`handle=".handle"`) |
 | `components/PhotoViewer.vue` | A photo full screen with a close button (pair it with a `?photo=1` history entry so back closes it) |
 | `select.plain` (in `main.css`) | A dropdown without arrows, for short obvious choices like a currency |

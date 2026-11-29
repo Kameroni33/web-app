@@ -23,6 +23,10 @@ declare module 'vue-router' {
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // A new page opens at the top; Back returns to where you were. A change of
+  // query only (a filter, the photo viewer) leaves the page where it is.
+  scrollBehavior: (to, from, savedPosition) =>
+    savedPosition ?? (to.path !== from.path ? { top: 0 } : false),
   routes: [
     {
       path: '/',

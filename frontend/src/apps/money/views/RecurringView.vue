@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import DeleteButton from '@/components/DeleteButton.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
 import {
   CURRENCIES,
-  changeDate,
   type Currency,
   type Frequency,
   type RecurringInput,
@@ -13,7 +13,6 @@ import {
 } from '../api'
 import {
   FREQUENCIES,
-  dayLabel,
   money,
   moneyInput,
   ordinal,
@@ -25,7 +24,7 @@ import {
 import MoneyBackLink from '../components/MoneyBackLink.vue'
 import { useMoneyStore } from '../store'
 
-/** Add or edit income or a bill, and adjust single dates of it. */
+/** Add or edit income or a bill. */
 const props = defineProps<{ id?: string; direction?: 'income' | 'expense' }>()
 const money$ = useMoneyStore()
 const nav = useAppNavigation()
@@ -39,7 +38,6 @@ const isIncome = computed(() => (existing.value?.direction ?? props.direction) =
 const loaded = ref(false)
 const busy = ref(false)
 const error = ref('')
-const confirmingDelete = ref(false)
 
 const name = ref('')
 const amountText = ref('')
@@ -120,23 +118,6 @@ async function remove(): Promise<void> {
   } catch (e) {
     error.value = errorMessage(e)
     busy.value = false
-  }
-}
-
-/** Real amounts typed against single dates, keyed by date. */
-const dateAmounts = ref<Record<string, string>>({})
-
-async function adjust(
-  date: string,
-  input: { amount?: number | null; skipped?: boolean },
-): Promise<void> {
-  if (!existing.value) return
-  error.value = ''
-  try {
-    money$.putRecurring(await changeDate(money$.id(), existing.value.id, date, input))
-    delete dateAmounts.value[date]
-  } catch (e) {
-    error.value = errorMessage(e)
   }
 }
 
@@ -267,64 +248,7 @@ onMounted(async () => {
       </button>
     </form>
 
-    <section v-if="existing && existing.dates.length" class="card stack dates">
-      <h2>Dates</h2>
-      <ul class="date-list">
-        <li v-for="d in existing.dates" :key="d.due_on" :class="{ skipped: d.skipped }">
-          <span class="when">{{ dayLabel(d.due_on) }}</span>
-          <span class="amount">
-            {{ d.skipped ? 'Skipped' : money(d.amount ?? existing.amount, existing.currency) }}
-            <span v-if="!d.skipped && d.amount === null && existing.is_estimate" class="muted"
-              >guess</span
-            >
-          </span>
-          <span class="actions">
-            <template v-if="existing.is_estimate && !d.skipped">
-              <input
-                v-model="dateAmounts[d.due_on]"
-                type="text"
-                inputmode="decimal"
-                placeholder="Real"
-                :aria-label="`Real amount for ${dayLabel(d.due_on)}`"
-              />
-              <button
-                type="button"
-                class="link"
-                :disabled="parseMoney(dateAmounts[d.due_on] ?? '') === null"
-                @click="adjust(d.due_on, { amount: parseMoney(dateAmounts[d.due_on] ?? '') })"
-              >
-                Set
-              </button>
-            </template>
-            <button
-              v-if="d.skipped || d.amount !== null"
-              type="button"
-              class="link"
-              @click="adjust(d.due_on, { amount: null, skipped: false })"
-            >
-              Undo
-            </button>
-            <button v-else type="button" class="link" @click="adjust(d.due_on, { skipped: true })">
-              Skip
-            </button>
-          </span>
-        </li>
-      </ul>
-    </section>
-
-    <div v-if="existing" class="row foot">
-      <button
-        v-if="!confirmingDelete"
-        type="button"
-        class="link danger-link"
-        @click="confirmingDelete = true"
-      >
-        Delete
-      </button>
-      <button v-else type="button" class="danger" :disabled="busy" @click="remove">
-        Delete for good
-      </button>
-    </div>
+    <DeleteButton v-if="existing" :busy="busy" @confirm="remove" />
   </main>
 </template>
 
@@ -364,65 +288,5 @@ onMounted(async () => {
 
 .small {
   font-size: 0.85rem;
-}
-
-.dates h2 {
-  margin: 0;
-}
-
-.date-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.date-list li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.date-list li:first-child {
-  border-top: 0;
-}
-
-.date-list li.skipped .when,
-.date-list li.skipped .amount {
-  opacity: 0.55;
-  text-decoration: line-through;
-}
-
-.amount {
-  font-weight: 600;
-  text-align: right;
-}
-
-.amount .muted {
-  font-weight: 400;
-  font-size: 0.8rem;
-}
-
-.actions {
-  display: flex;
-  grid-column: 1 / -1;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.actions input {
-  width: 6rem;
-  padding: 0.35rem 0.5rem;
-}
-
-.foot {
-  justify-content: flex-end;
-}
-
-.danger-link {
-  color: var(--danger);
 }
 </style>

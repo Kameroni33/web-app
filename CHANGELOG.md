@@ -5,6 +5,7 @@ User-visible changes, newest first. Every branch that changes what people see ad
 ## Unreleased
 
 ### All apps
+- Opening a page starts at the top; Back returns to where you were.
 - Titles are title case.
 - Text boxes, dates and dropdowns line up side by side, and iPhone date fields no longer stretch the page.
 - Pages can't be pinched smaller than the screen.
@@ -19,6 +20,8 @@ User-visible changes, newest first. Every branch that changes what people see ad
 - Much less explanation text.
 - Receipts open full screen with a close button.
 - Removing a receipt is a button on the photo's corner.
+- Deleting an expense, bill or income is a clear button that asks once.
+- The Dates section is gone from bills and income.
 - The currency next to an amount is a plain tap-to-change box.
 - The budget's Bills section is now "Bills & Subscriptions".
 - New spaces start with a Utilities category instead of Bills and Subscriptions, Leisure instead of Fun, and without Savings.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import DeleteButton from '@/components/DeleteButton.vue'
 import PhotoViewer from '@/components/PhotoViewer.vue'
 import { useAppNavigation } from '@/composables/useAppNavigation'
 import { errorMessage } from '@/api/http'
@@ -34,7 +35,6 @@ const existing = ref<Expense | null>(null)
 const loaded = ref(false)
 const busy = ref(false)
 const error = ref('')
-const confirmingDelete = ref(false)
 
 const amountText = ref('')
 const currency = ref<Currency>('CAD')
@@ -390,22 +390,12 @@ onBeforeUnmount(() => {
 
       <button type="submit" :disabled="busy">{{ busy ? 'Saving…' : 'Save' }}</button>
 
-      <div v-if="existing" class="row foot">
-        <span v-if="existing.created_by" class="muted"
-          >Added by {{ existing.created_by.name }}</span
-        >
-        <button
-          v-if="!confirmingDelete"
-          type="button"
-          class="link danger-link"
-          @click="confirmingDelete = true"
-        >
-          Delete
-        </button>
-        <button v-else type="button" class="danger" :disabled="busy" @click="remove">
-          Delete for good
-        </button>
-      </div>
+      <template v-if="existing">
+        <DeleteButton :busy="busy" @confirm="remove" />
+        <p v-if="existing.created_by" class="muted small">
+          Added by {{ existing.created_by.name }}
+        </p>
+      </template>
     </form>
     <PhotoViewer
       v-if="viewing && shownReceipt"
@@ -551,11 +541,7 @@ legend,
   cursor: pointer;
 }
 
-.danger-link {
-  color: var(--danger);
-}
-
-.foot {
-  justify-content: space-between;
+.small {
+  font-size: 0.85rem;
 }
 </style>
